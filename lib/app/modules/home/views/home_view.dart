@@ -5,7 +5,11 @@ import '../../../data/services/user_service.dart';
 import '../../../data/services/wishlist_service.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/sidebar/sidebar.dart';
+import '../../cart/views/cart_view.dart';
+import '../../categories/views/categories_view.dart';
 import '../../products/controllers/products_controller.dart';
+import '../../profile/views/profile_view.dart';
+import '../../wishlist/views/wishlist_view.dart';
 import '../controllers/home_controller.dart';
 
 class HomeView extends GetView<HomeController> {
@@ -13,6 +17,31 @@ class HomeView extends GetView<HomeController> {
 
   @override
   Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: MediaQuery.removePadding(
+        context: context,
+        removeBottom: true,
+        child: Obx(
+          () => IndexedStack(
+            index: controller.bottomNavIndex.value,
+            children: [
+              _buildHomeTab(context),
+              const CategoriesView(),
+              const WishlistView(),
+              const CartView(),
+              const ProfileView(),
+            ],
+          ),
+        ),
+      ),
+      // This shell owns the navigation so it stays visible while tab content
+      // scrolls and while switching between main sections.
+      bottomNavigationBar: _buildBottomNav(context),
+    );
+  }
+
+  Widget _buildHomeTab(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       drawer: const Sidebar(),
@@ -188,7 +217,6 @@ class HomeView extends GetView<HomeController> {
           ),
         ],
       ),
-      bottomNavigationBar: _buildBottomNav(context),
     );
   }
 

@@ -7,8 +7,8 @@ import '../../products/controllers/products_controller.dart';
 class CategoriesController extends GetxController {
   ProductsController? get _productsController =>
       Get.isRegistered<ProductsController>()
-          ? Get.find<ProductsController>()
-          : null;
+      ? Get.find<ProductsController>()
+      : null;
 
   HomeController? get _homeController =>
       Get.isRegistered<HomeController>() ? Get.find<HomeController>() : null;
@@ -34,8 +34,7 @@ class CategoriesController extends GetxController {
   int productCount(String category) {
     if (category == 'All') return allProducts.length;
     return allProducts
-        .where((p) =>
-            p.category.toLowerCase() == category.toLowerCase())
+        .where((p) => p.category.toLowerCase() == category.toLowerCase())
         .length;
   }
 
@@ -55,8 +54,10 @@ class CategoriesController extends GetxController {
     final home = _homeController;
     if (home != null) {
       home.selectCategory(category);
+      home.onBottomNavTapped(0);
+      return;
     }
-    if (home != null || _productsController != null) {
+    if (_productsController != null) {
       Get.back();
     }
   }

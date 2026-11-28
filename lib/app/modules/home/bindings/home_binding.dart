@@ -6,6 +6,9 @@ import '../../../data/services/storage_service.dart';
 import '../../../data/services/user_service.dart';
 import '../../../data/services/wishlist_service.dart';
 import '../../products/controllers/products_controller.dart';
+import '../../cart/controllers/cart_controller.dart';
+import '../../categories/controllers/categories_controller.dart';
+import '../../wishlist/controllers/wishlist_controller.dart';
 import '../controllers/home_controller.dart';
 
 class HomeBinding extends Bindings {
@@ -29,8 +32,15 @@ class HomeBinding extends Bindings {
     if (!Get.isRegistered<ProductsController>()) {
       Get.lazyPut<ProductsController>(() => ProductsController());
     }
-    Get.lazyPut<HomeController>(
-      () => HomeController(),
-    );
+    if (!Get.isRegistered<CartController>()) {
+      Get.lazyPut<CartController>(() => CartController());
+    }
+    if (!Get.isRegistered<CategoriesController>()) {
+      Get.lazyPut<CategoriesController>(() => CategoriesController());
+    }
+    if (!Get.isRegistered<WishlistController>()) {
+      Get.lazyPut<WishlistController>(() => WishlistController());
+    }
+    Get.lazyPut<HomeController>(() => HomeController());
   }
 }

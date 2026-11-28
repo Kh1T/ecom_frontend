@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 
 import '../../../data/services/cart_service.dart';
 import '../../../data/services/wishlist_service.dart';
-import '../../../routes/app_pages.dart';
 import '../../products/controllers/products_controller.dart';
 
 class HomeController extends GetxController {
@@ -211,27 +210,6 @@ class HomeController extends GetxController {
 
   void onBottomNavTapped(int index) {
     bottomNavIndex.value = index;
-    switch (index) {
-      case 0:
-        // Home
-        break;
-      case 1:
-        // Products / Categories
-        Get.toNamed(Routes.CATEGORIES);
-        break;
-      case 2:
-        // Favorites
-        Get.toNamed(Routes.WISHLIST);
-        break;
-      case 3:
-        // Cart
-        Get.toNamed(Routes.CART);
-        break;
-      case 4:
-        // Profile
-        Get.toNamed(Routes.PROFILE);
-        break;
-    }
   }
 
   @override
