@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../routes/app_pages.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/app_ui.dart';
 import '../../products/controllers/products_controller.dart';
@@ -187,7 +186,7 @@ class WishlistView extends GetView<WishlistController> {
       title: 'Your wishlist is empty',
       message: 'Tap the heart on any product to save it here.',
       action: ElevatedButton(
-        onPressed: () => Get.offAllNamed(Routes.HOME),
+        onPressed: controller.browseProducts,
         child: const Text('Browse Products'),
       ),
     );

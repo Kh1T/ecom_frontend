@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../data/services/cart_service.dart';
+import '../../../routes/app_pages.dart';
+import '../../home/controllers/home_controller.dart';
 import '../../products/controllers/products_controller.dart';
 
 class CartItem {
@@ -66,6 +68,20 @@ class CartController extends GetxController {
   Future<void> removeItem(CartItem item) async {
     cartItems.remove(item);
     await _cartService.removeItem(item.product.id);
+  }
+
+  /// Adds an item and refreshes the reactive cart list used by the tab.
+  Future<void> addProduct(Product product) async {
+    await _cartService.addItem(product);
+    await loadCart();
+  }
+
+  void startShopping() {
+    if (Get.currentRoute == Routes.HOME && Get.isRegistered<HomeController>()) {
+      Get.find<HomeController>().onBottomNavTapped(0);
+      return;
+    }
+    Get.offAllNamed(Routes.HOME);
   }
 
   Future<void> clearCart() async {

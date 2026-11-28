@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../data/services/cart_service.dart';
 import '../../../data/services/wishlist_service.dart';
+import '../../cart/controllers/cart_controller.dart';
 import '../../home/controllers/home_controller.dart';
 import '../../products/controllers/products_controller.dart';
 
@@ -15,8 +16,8 @@ class SearchViewController extends GetxController {
 
   ProductsController? get _productsController =>
       Get.isRegistered<ProductsController>()
-          ? Get.find<ProductsController>()
-          : null;
+      ? Get.find<ProductsController>()
+      : null;
 
   HomeController? get _homeController =>
       Get.isRegistered<HomeController>() ? Get.find<HomeController>() : null;
@@ -61,17 +62,22 @@ class SearchViewController extends GetxController {
     var list = allProducts;
     if (selectedCategory.value != 'All') {
       list = list
-          .where((p) =>
-              p.category.toLowerCase() == selectedCategory.value.toLowerCase())
+          .where(
+            (p) =>
+                p.category.toLowerCase() ==
+                selectedCategory.value.toLowerCase(),
+          )
           .toList();
     }
     final query = searchQuery.value.trim().toLowerCase();
     if (query.isNotEmpty) {
       list = list
-          .where((p) =>
-              p.name.toLowerCase().contains(query) ||
-              (p.description ?? '').toLowerCase().contains(query) ||
-              p.category.toLowerCase().contains(query))
+          .where(
+            (p) =>
+                p.name.toLowerCase().contains(query) ||
+                (p.description ?? '').toLowerCase().contains(query) ||
+                p.category.toLowerCase().contains(query),
+          )
           .toList();
     }
     if (selectedSort.value == 'price_asc') {
@@ -103,9 +109,12 @@ class SearchViewController extends GetxController {
   }
 
   Future<void> addToCart(Product product) async {
-    final cartService =
-        Get.isRegistered<CartService>() ? Get.find<CartService>() : null;
-    if (cartService != null) {
+    final cartService = Get.isRegistered<CartService>()
+        ? Get.find<CartService>()
+        : null;
+    if (Get.isRegistered<CartController>()) {
+      await Get.find<CartController>().addProduct(product);
+    } else if (cartService != null) {
       await cartService.addItem(product);
     }
 

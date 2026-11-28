@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../data/services/cart_service.dart';
 import '../../../data/services/wishlist_service.dart';
+import '../../cart/controllers/cart_controller.dart';
 import '../../products/controllers/products_controller.dart';
 
 class HomeController extends GetxController {
@@ -192,7 +193,9 @@ class HomeController extends GetxController {
     final cartService = Get.isRegistered<CartService>()
         ? Get.find<CartService>()
         : null;
-    if (cartService != null) {
+    if (Get.isRegistered<CartController>()) {
+      await Get.find<CartController>().addProduct(product);
+    } else if (cartService != null) {
       await cartService.addItem(product);
     }
 
