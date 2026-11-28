@@ -24,9 +24,9 @@ class CategoriesView extends GetView<CategoriesController> {
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(
-              title: 'Shop categories',
-              subtitle: 'Find the right technology for your setup',
+            AppPageHeader(
+              title: 'SHOP_CATEGORIES'.tr,
+              subtitle: 'FIND_TECH'.tr,
             ),
             Expanded(
               child: Obx(() {
@@ -51,10 +51,10 @@ class CategoriesView extends GetView<CategoriesController> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: AppSectionTitle(
-                            'Browse departments',
-                            caption: 'Curated technology for work and life',
+                            'BROWSE_DEPARTMENTS'.tr,
+                            caption: 'CURATED_TECH'.tr,
                           ),
                         ),
                         Text(
@@ -102,16 +102,16 @@ class CategoriesView extends GetView<CategoriesController> {
 
   String _descriptionFor(String category) {
     final normalized = category.toLowerCase();
-    if (normalized.contains('phone')) return 'Smartphones & mobile';
+    if (normalized.contains('phone')) return 'SMARTPHONES_MOBILE'.tr;
     if (normalized.contains('audio') || normalized.contains('head')) {
-      return 'Headphones & sound';
+      return 'HEADPHONES_SOUND'.tr;
     }
-    if (normalized.contains('watch')) return 'Wearables & watches';
-    if (normalized.contains('accessor')) return 'Essentials & add-ons';
+    if (normalized.contains('watch')) return 'WEARABLES_WATCHES'.tr;
+    if (normalized.contains('accessor')) return 'ESSENTIALS_ADDONS'.tr;
     if (normalized.contains('laptop') || normalized.contains('computer')) {
-      return 'Computing & productivity';
+      return 'COMPUTING_PRODUCTIVITY'.tr;
     }
-    return 'Explore the collection';
+    return 'EXPLORE_COLLECTION'.tr;
   }
 }
 
@@ -170,8 +170,8 @@ class _CatalogCard extends StatelessWidget {
                               color: Colors.white.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(20),
                             ),
-                            child: const Text(
-                              'FULL CATALOG',
+                            child: Text(
+                              'FULL_CATALOG'.tr,
                               style: TextStyle(
                                 color: Colors.white70,
                                 fontSize: 9,
@@ -181,8 +181,8 @@ class _CatalogCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 13),
-                          const Text(
-                            'All digital products',
+                          Text(
+                            'ALL_DIGITAL_PRODUCTS'.tr,
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 22,

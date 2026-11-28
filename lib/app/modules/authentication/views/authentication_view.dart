@@ -40,15 +40,15 @@ class AuthenticationView extends GetView<AuthenticationController> {
                 const SizedBox(height: 24),
                 Text(
                   controller.isSignUp.value
-                      ? 'Create your account'
-                      : 'Welcome back',
+                      ? 'CREATE_ACCOUNT'.tr
+                      : 'WELCOME_BACK'.tr,
                   style: Theme.of(context).textTheme.headlineLarge,
                 ),
                 const SizedBox(height: 8),
                 Text(
                   controller.isSignUp.value
-                      ? 'Enter your details to get started.'
-                      : 'Sign in to continue to your account.',
+                      ? 'ENTER_DETAILS'.tr
+                      : 'SIGN_IN_CONTINUE'.tr,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -60,7 +60,7 @@ class AuthenticationView extends GetView<AuthenticationController> {
                 if (controller.isSignUp.value) ...[
                   _buildTextField(
                     controller: controller.nameController,
-                    hintText: 'Full Name',
+                    hintText: 'FULL_NAME'.tr,
                     keyboardType: TextInputType.name,
                     textInputAction: TextInputAction.next,
                   ),
@@ -70,7 +70,7 @@ class AuthenticationView extends GetView<AuthenticationController> {
                 // Email field
                 _buildTextField(
                   controller: controller.emailController,
-                  hintText: 'Email',
+                  hintText: 'EMAIL'.tr,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                 ),
@@ -80,7 +80,7 @@ class AuthenticationView extends GetView<AuthenticationController> {
                 // Password field
                 _buildTextField(
                   controller: controller.passwordController,
-                  hintText: 'Password',
+                  hintText: 'PASSWORD'.tr,
                   obscureText: controller.isPasswordHidden.value,
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) {
@@ -109,8 +109,8 @@ class AuthenticationView extends GetView<AuthenticationController> {
                     alignment: Alignment.centerRight,
                     child: GestureDetector(
                       onTap: controller.forgotPassword,
-                      child: const Text(
-                        'Forget Password?',
+                      child: Text(
+                        'FORGOT_PASSWORD'.tr,
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -156,7 +156,9 @@ class AuthenticationView extends GetView<AuthenticationController> {
                             ),
                           )
                         : Text(
-                            controller.isSignUp.value ? 'Sign Up' : 'Sign In',
+                            controller.isSignUp.value
+                                ? 'SIGN_UP'.tr
+                                : 'SIGN_IN'.tr,
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,

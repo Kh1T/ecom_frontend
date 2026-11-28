@@ -25,9 +25,9 @@ class ProfileView extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(
-              title: 'Profile',
-              subtitle: 'Account and preferences',
+            AppPageHeader(
+              title: 'PROFILE'.tr,
+              subtitle: 'ACCOUNT_PREFERENCES'.tr,
             ),
             Expanded(
               child: ListView(
@@ -59,8 +59,8 @@ class ProfileView extends StatelessWidget {
     final isLoggedIn = userService != null && user != null;
     final name = isLoggedIn
         ? (user.fullName.isNotEmpty ? user.fullName : user.email)
-        : 'Guest User';
-    final subtitle = isLoggedIn ? user.email : 'Sign in to manage your account';
+        : 'GUEST_USER'.tr;
+    final subtitle = isLoggedIn ? user.email : 'SIGN_IN_ACCOUNT'.tr;
 
     return Container(
       padding: const EdgeInsets.all(24),
@@ -133,38 +133,44 @@ class ProfileView extends StatelessWidget {
         children: [
           _MenuTile(
             icon: Icons.receipt_long_outlined,
-            title: 'My Orders',
-            onTap: () => _notImplemented('My Orders'),
+            title: 'MY_ORDERS'.tr,
+            onTap: () => _notImplemented('MY_ORDERS'.tr),
           ),
           const _MenuDivider(),
           _MenuTile(
             icon: Icons.favorite_border_rounded,
-            title: 'Wishlist',
+            title: 'WISHLIST'.tr,
             onTap: () => Get.toNamed(Routes.WISHLIST),
           ),
           const _MenuDivider(),
           _MenuTile(
             icon: Icons.location_on_outlined,
-            title: 'Delivery Address',
-            onTap: () => _notImplemented('Delivery Address'),
+            title: 'DELIVERY_ADDRESS'.tr,
+            onTap: () => _notImplemented('DELIVERY_ADDRESS'.tr),
           ),
           const _MenuDivider(),
           _MenuTile(
             icon: Icons.credit_card_outlined,
-            title: 'Payment Methods',
-            onTap: () => _notImplemented('Payment Methods'),
+            title: 'PAYMENT_METHODS'.tr,
+            onTap: () => _notImplemented('PAYMENT_METHODS'.tr),
           ),
           const _MenuDivider(),
           _MenuTile(
             icon: Icons.settings_outlined,
-            title: 'Settings',
-            onTap: () => _notImplemented('Settings'),
+            title: 'SETTINGS'.tr,
+            onTap: () => _notImplemented('SETTINGS'.tr),
           ),
           const _MenuDivider(),
           _MenuTile(
             icon: Icons.help_outline_rounded,
-            title: 'Help & Support',
-            onTap: () => _notImplemented('Help & Support'),
+            title: 'HELP_SUPPORT'.tr,
+            onTap: () => _notImplemented('HELP_SUPPORT'.tr),
+          ),
+          const _MenuDivider(),
+          _MenuTile(
+            icon: Icons.language_rounded,
+            title: 'LANGUAGE'.tr,
+            onTap: _showLanguagePicker,
           ),
         ],
       ),
@@ -185,8 +191,8 @@ class ProfileView extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
           ),
         ),
-        child: const Text(
-          'Sign In',
+        child: Text(
+          'SIGN_IN'.tr,
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
@@ -203,8 +209,8 @@ class ProfileView extends StatelessWidget {
           Get.offAllNamed(Routes.HOME);
         },
         icon: const Icon(Icons.logout, size: 20, color: Colors.red),
-        label: const Text(
-          'Log Out',
+        label: Text(
+          'LOG_OUT'.tr,
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
@@ -224,13 +230,45 @@ class ProfileView extends StatelessWidget {
   void _notImplemented(String label) {
     Get.snackbar(
       label,
-      'This section is coming soon.',
+      'COMING_SOON'.tr,
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: Colors.black87,
       colorText: Colors.white,
       duration: const Duration(seconds: 2),
       margin: const EdgeInsets.all(16),
       borderRadius: 8,
+    );
+  }
+
+  void _showLanguagePicker() {
+    Get.bottomSheet(
+      SafeArea(
+        child: Container(
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: Wrap(
+            children: [
+              ListTile(title: Text('SELECT_LANGUAGE'.tr)),
+              ListTile(
+                title: Text('ENGLISH'.tr),
+                onTap: () {
+                  Get.updateLocale(const Locale('en', 'US'));
+                  Get.back();
+                },
+              ),
+              ListTile(
+                title: Text('KHMER'.tr),
+                onTap: () {
+                  Get.updateLocale(const Locale('km', 'KH'));
+                  Get.back();
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

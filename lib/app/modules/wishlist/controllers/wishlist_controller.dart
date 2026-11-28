@@ -48,8 +48,8 @@ class WishlistController extends GetxController {
     }
 
     Get.snackbar(
-      'Added to Cart',
-      '${product.name} added to your cart',
+      'ADDED_TO_CART'.tr,
+      'PRODUCT_ADDED'.trParams({'name': product.name}),
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: Colors.black87,
       colorText: Colors.white,

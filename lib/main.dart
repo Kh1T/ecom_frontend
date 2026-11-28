@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'app/dependency_injection.dart';
+import 'app/lang/app_translations.dart';
 import 'app/routes/app_pages.dart';
 import 'app/theme/app_theme.dart';
 
@@ -18,9 +19,12 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
-      title: 'Ecom',
+      title: 'APP_NAME'.tr,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      translations: AppTranslations(),
+      locale: const Locale('en', 'US'),
+      fallbackLocale: const Locale('en', 'US'),
       initialRoute: AppPages.INITIAL,
       getPages: AppPages.routes,
     );

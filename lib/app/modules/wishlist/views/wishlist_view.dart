@@ -18,9 +18,9 @@ class WishlistView extends GetView<WishlistController> {
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(
-              title: 'Wishlist',
-              subtitle: 'Products saved for later',
+            AppPageHeader(
+              title: 'WISHLIST'.tr,
+              subtitle: 'WISHLIST_SUBTITLE'.tr,
             ),
             Expanded(
               child: Obx(() {
@@ -146,8 +146,8 @@ class WishlistView extends GetView<WishlistController> {
                 ),
               ),
               icon: const Icon(Icons.shopping_bag_outlined, size: 16),
-              label: const Text(
-                'Add',
+              label: Text(
+                'ADD'.tr,
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
               ),
             ),
@@ -183,11 +183,11 @@ class WishlistView extends GetView<WishlistController> {
   Widget _buildEmptyState() {
     return AppEmptyState(
       icon: Icons.favorite_border_rounded,
-      title: 'Your wishlist is empty',
-      message: 'Tap the heart on any product to save it here.',
+      title: 'WISHLIST_EMPTY'.tr,
+      message: 'WISHLIST_EMPTY_MESSAGE'.tr,
       action: ElevatedButton(
         onPressed: controller.browseProducts,
-        child: const Text('Browse Products'),
+        child: Text('BROWSE_PRODUCTS'.tr),
       ),
     );
   }

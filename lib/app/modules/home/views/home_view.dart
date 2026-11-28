@@ -69,8 +69,8 @@ class HomeView extends GetView<HomeController> {
                 Image.asset(
                   'assets/images/logo.png',
                   height: 20,
-                  errorBuilder: (context, error, stackTrace) => const Text(
-                    'ECOM',
+                  errorBuilder: (context, error, stackTrace) => Text(
+                    'APP_NAME'.tr.toUpperCase(),
                     style: TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 20,
@@ -189,9 +189,9 @@ class HomeView extends GetView<HomeController> {
             child: Obx(() {
               final products = controller.filteredProducts;
               if (products.isEmpty) {
-                return const Center(
+                return Center(
                   child: Text(
-                    'No products found',
+                    'NO_PRODUCTS_FOUND'.tr,
                     style: TextStyle(color: Colors.grey, fontSize: 16),
                   ),
                 );
@@ -276,8 +276,8 @@ class HomeView extends GetView<HomeController> {
                     fontSize: 14.5,
                     fontWeight: FontWeight.w500,
                   ),
-                  decoration: const InputDecoration(
-                    hintText: 'Search phones, audio, accessories',
+                  decoration: InputDecoration(
+                    hintText: 'SEARCH_PRODUCTS'.tr,
                     hintStyle: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 13.5,
@@ -296,7 +296,7 @@ class HomeView extends GetView<HomeController> {
                 child: hasQuery
                     ? IconButton(
                         key: const ValueKey('clear-search'),
-                        tooltip: 'Clear search',
+                        tooltip: 'CLEAR_SEARCH'.tr,
                         onPressed: controller.clearSearch,
                         icon: Container(
                           width: 26,
@@ -687,7 +687,7 @@ class HomeView extends GetView<HomeController> {
                         controller.addToCart(product);
                       },
                       icon: const Icon(Icons.shopping_bag_outlined, size: 18),
-                      label: const Text('Add to Cart'),
+                      label: Text('ADD_TO_CART'.tr),
                     ),
                   ),
                 ],

@@ -31,7 +31,7 @@ class AppPageHeader extends StatelessWidget {
         children: [
           if (showBack)
             IconButton(
-              tooltip: 'Back',
+              tooltip: 'BACK'.tr,
               onPressed: () {
                 if (Get.key.currentState?.canPop() ?? false) {
                   Get.back();
