@@ -41,14 +41,13 @@ class CartController extends GetxController {
       final items = await _cartService.getCartItems();
       cartItems.assignAll(items);
     } catch (e) {
-      Get.snackbar('Error', 'Failed to load cart');
+      debugPrint('Failed to load local cart: $e');
     } finally {
       isLoading.value = false;
     }
   }
 
-  double get totalPrice =>
-      cartItems.fold(0.0, (sum, item) => sum + item.total);
+  double get totalPrice => cartItems.fold(0.0, (sum, item) => sum + item.total);
 
   Future<void> increaseQuantity(CartItem item) async {
     item.quantity.value++;

@@ -1,6 +1,5 @@
 import 'package:get/get.dart';
 
-import '../../../data/providers/api_provider.dart';
 import '../../../data/services/cart_service.dart';
 import '../../../data/services/storage_service.dart';
 import '../../../data/services/user_service.dart';
@@ -16,9 +15,6 @@ class HomeBinding extends Bindings {
   void dependencies() {
     if (!Get.isRegistered<StorageService>()) {
       Get.lazyPut<StorageService>(() => StorageService());
-    }
-    if (!Get.isRegistered<ApiProvider>()) {
-      Get.lazyPut<ApiProvider>(() => ApiProvider(Get.find<StorageService>()));
     }
     if (!Get.isRegistered<UserService>()) {
       Get.lazyPut<UserService>(() => UserService());

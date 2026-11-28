@@ -1,30 +1,21 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
 
-import '../../config/app_config.dart';
 import '../services/storage_service.dart';
-import 'dio_provider.dart';
 
-/// High-level API wrapper around [DioProvider].
+/// Offline-safe API facade retained for compatibility with the app structure.
 ///
-/// Automatically attaches the stored bearer token to outgoing requests when
-/// the user is authenticated.
+/// Every method returns an empty local response and deliberately performs no
+/// Dio request. Feature providers use their own local mock data instead.
 class ApiProvider {
   final StorageService _storage;
 
   ApiProvider(this._storage);
 
-  Dio get dio => DioProvider.dio;
-
   Future<Response<T>> get<T>(
     String path, {
     Map<String, dynamic>? queryParameters,
   }) async {
-    return dio.get<T>(
-      path,
-      queryParameters: queryParameters,
-      options: _authOptions(),
-    );
+    return _offlineResponse<T>(path);
   }
 
   Future<Response<T>> post<T>(
@@ -32,12 +23,7 @@ class ApiProvider {
     dynamic data,
     Map<String, dynamic>? queryParameters,
   }) async {
-    return dio.post<T>(
-      path,
-      data: data,
-      queryParameters: queryParameters,
-      options: _authOptions(),
-    );
+    return _offlineResponse<T>(path);
   }
 
   Future<Response<T>> put<T>(
@@ -45,12 +31,7 @@ class ApiProvider {
     dynamic data,
     Map<String, dynamic>? queryParameters,
   }) async {
-    return dio.put<T>(
-      path,
-      data: data,
-      queryParameters: queryParameters,
-      options: _authOptions(),
-    );
+    return _offlineResponse<T>(path);
   }
 
   Future<Response<T>> patch<T>(
@@ -58,12 +39,7 @@ class ApiProvider {
     dynamic data,
     Map<String, dynamic>? queryParameters,
   }) async {
-    return dio.patch<T>(
-      path,
-      data: data,
-      queryParameters: queryParameters,
-      options: _authOptions(),
-    );
+    return _offlineResponse<T>(path);
   }
 
   Future<Response<T>> delete<T>(
@@ -71,23 +47,12 @@ class ApiProvider {
     dynamic data,
     Map<String, dynamic>? queryParameters,
   }) async {
-    return dio.delete<T>(
-      path,
-      data: data,
-      queryParameters: queryParameters,
-      options: _authOptions(),
-    );
+    return _offlineResponse<T>(path);
   }
 
-  Options? _authOptions() {
-    final token = _storage.token;
-    if (token == null || token.isEmpty) {
-      debugPrint('No token available for request');
-      return null;
-    }
-    final prefix = AppConfig.authTokenPrefix;
-    final headerValue = prefix.isEmpty ? token : '$prefix $token';
-    debugPrint('Attaching token to request: $headerValue');
-    return Options(headers: {'Authorization': headerValue});
-  }
+  Future<Response<T>> _offlineResponse<T>(String path) async => Response<T>(
+    requestOptions: RequestOptions(path: path),
+    statusCode: 200,
+    extra: {'offline': true, 'session': _storage.token ?? ''},
+  );
 }
