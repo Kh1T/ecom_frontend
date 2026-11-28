@@ -28,6 +28,7 @@ class ProfileView extends StatelessWidget {
             AppPageHeader(
               title: 'PROFILE'.tr,
               subtitle: 'ACCOUNT_PREFERENCES'.tr,
+              showBack: false,
             ),
             Expanded(
               child: ListView(

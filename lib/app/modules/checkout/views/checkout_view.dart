@@ -124,7 +124,7 @@ class CheckoutView extends GetView<CheckoutController> {
           _buildField(
             label: 'Full Name',
             controller: controller.fullNameController,
-            hint: 'e.g. Sokha Chan',
+            hint: 'e.g.  Your Name',
             keyboardType: TextInputType.name,
           ),
           const SizedBox(height: 16),

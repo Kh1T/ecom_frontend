@@ -37,6 +37,10 @@ class HomeBinding extends Bindings {
     if (!Get.isRegistered<WishlistController>()) {
       Get.lazyPut<WishlistController>(() => WishlistController());
     }
-    Get.lazyPut<HomeController>(() => HomeController());
+    // Home owns the persistent tab shell and its search FocusNode. Keep it
+    // alive across route resets (for example, after sign-in or checkout).
+    if (!Get.isRegistered<HomeController>()) {
+      Get.put<HomeController>(HomeController(), permanent: true);
+    }
   }
 }
