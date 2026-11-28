@@ -219,7 +219,7 @@ class _SidebarState extends State<Sidebar> {
       detail: 'Sign in for orders and saved items',
       initial: 'E',
       badge: 'Guest',
-      avatarAsset: 'assets/images/avatar.png',
+      icon: Icons.person_outline_rounded,
       onTap: () => Get.toNamed(Routes.AUTHENTICATION),
     );
   }
@@ -234,8 +234,8 @@ class _SidebarState extends State<Sidebar> {
     }
 
     return Obx(() {
-      final isLoggedIn =
-          userService.isLoggedIn && userService.currentUser.value != null;
+      final user = userService.currentUser.value;
+      final isLoggedIn = userService.isLoggedIn && user != null;
       return _SessionButton(
         icon: isLoggedIn ? Icons.logout_rounded : Icons.login_rounded,
         label: isLoggedIn ? 'Log out' : 'Sign in or register',
@@ -282,6 +282,7 @@ class _AccountCard extends StatelessWidget {
     required this.badge,
     required this.onTap,
     this.avatarAsset,
+    this.icon,
   });
 
   final String name;
@@ -290,6 +291,7 @@ class _AccountCard extends StatelessWidget {
   final String badge;
   final VoidCallback onTap;
   final String? avatarAsset;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -315,7 +317,9 @@ class _AccountCard extends StatelessWidget {
                   ),
                 ),
                 child: ClipOval(
-                  child: avatarAsset == null
+                  child: icon != null
+                      ? Icon(icon, size: 24, color: Colors.white70)
+                      : avatarAsset == null
                       ? Center(child: _AvatarFallback(initial: initial))
                       : Image.asset(
                           avatarAsset!,
@@ -438,7 +442,7 @@ class _NavigationTile extends StatelessWidget {
             if (selected) {
               Get.back();
             } else {
-              Get.offAllNamed(route);
+              Get.toNamed(route);
             }
           },
           borderRadius: BorderRadius.circular(12),

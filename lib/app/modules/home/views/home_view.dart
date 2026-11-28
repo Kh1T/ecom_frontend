@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../data/services/user_service.dart';
 import '../../../data/services/wishlist_service.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/sidebar/sidebar.dart';
@@ -50,27 +51,46 @@ class HomeView extends GetView<HomeController> {
                   ),
                 ),
                 Builder(
-                  builder: (context) => GestureDetector(
-                    onTap: () => Scaffold.of(context).openDrawer(),
-                    child: ClipOval(
-                      child: Image.asset(
-                        'assets/images/avatar.png',
-                        width: 34,
-                        height: 34,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) =>
-                            const CircleAvatar(
+                  builder: (context) {
+                    final userService = Get.isRegistered<UserService>()
+                        ? Get.find<UserService>()
+                        : null;
+                    final isLoggedIn =
+                        userService != null &&
+                        userService.isLoggedIn &&
+                        userService.currentUser.value != null;
+                    return GestureDetector(
+                      onTap: () => Scaffold.of(context).openDrawer(),
+                      child: isLoggedIn
+                          ? ClipOval(
+                              child: Image.asset(
+                                'assets/images/avatar.png',
+                                width: 34,
+                                height: 34,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    const CircleAvatar(
+                                      radius: 17,
+                                      backgroundColor: Colors.black12,
+                                      child: Icon(
+                                        Icons.person,
+                                        size: 20,
+                                        color: Colors.black87,
+                                      ),
+                                    ),
+                              ),
+                            )
+                          : const CircleAvatar(
                               radius: 17,
                               backgroundColor: Colors.black12,
                               child: Icon(
-                                Icons.person,
+                                Icons.person_outline_rounded,
                                 size: 20,
                                 color: Colors.black87,
                               ),
                             ),
-                      ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
               ],
             ),

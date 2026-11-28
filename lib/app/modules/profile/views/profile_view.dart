@@ -72,22 +72,33 @@ class ProfileView extends StatelessWidget {
       child: Column(
         children: [
           ClipOval(
-            child: Image.asset(
-              'assets/images/avatar.png',
-              width: 88,
-              height: 88,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => Container(
-                width: 88,
-                height: 88,
-                color: _fieldBg,
-                child: const Icon(
-                  Icons.person,
-                  size: 44,
-                  color: Colors.black38,
-                ),
-              ),
-            ),
+            child: isLoggedIn
+                ? Image.asset(
+                    'assets/images/avatar.png',
+                    width: 88,
+                    height: 88,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      width: 88,
+                      height: 88,
+                      color: _fieldBg,
+                      child: const Icon(
+                        Icons.person,
+                        size: 44,
+                        color: Colors.black38,
+                      ),
+                    ),
+                  )
+                : Container(
+                    width: 88,
+                    height: 88,
+                    color: _fieldBg,
+                    child: const Icon(
+                      Icons.person_outline_rounded,
+                      size: 44,
+                      color: Colors.black38,
+                    ),
+                  ),
           ),
           const SizedBox(height: 14),
           Text(

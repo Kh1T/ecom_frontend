@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../routes/app_pages.dart';
 import '../theme/app_theme.dart';
 
 class AppPageHeader extends StatelessWidget {
@@ -31,7 +32,13 @@ class AppPageHeader extends StatelessWidget {
           if (showBack)
             IconButton(
               tooltip: 'Back',
-              onPressed: Get.back,
+              onPressed: () {
+                if (Get.key.currentState?.canPop() ?? false) {
+                  Get.back();
+                } else {
+                  Get.offAllNamed(Routes.HOME);
+                }
+              },
               icon: const Icon(Icons.arrow_back_rounded),
             )
           else
