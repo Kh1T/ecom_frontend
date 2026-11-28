@@ -37,19 +37,6 @@ class AuthenticationView extends GetView<AuthenticationController> {
                 ] else
                   const SizedBox(height: 16),
 
-                // Header Title
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(AppRadii.medium),
-                  ),
-                  child: const Icon(
-                    Icons.lock_outline_rounded,
-                    color: Colors.white,
-                  ),
-                ),
                 const SizedBox(height: 24),
                 Text(
                   controller.isSignUp.value
