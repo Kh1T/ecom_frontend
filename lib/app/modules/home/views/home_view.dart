@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../data/services/user_service.dart';
 import '../../../data/services/wishlist_service.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/sidebar/sidebar.dart';
+import '../../cart/views/cart_view.dart';
+import '../../categories/views/categories_view.dart';
 import '../../products/controllers/products_controller.dart';
+import '../../profile/views/profile_view.dart';
+import '../../wishlist/views/wishlist_view.dart';
 import '../controllers/home_controller.dart';
 
 class HomeView extends GetView<HomeController> {
@@ -12,6 +17,31 @@ class HomeView extends GetView<HomeController> {
 
   @override
   Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: MediaQuery.removePadding(
+        context: context,
+        removeBottom: true,
+        child: Obx(
+          () => IndexedStack(
+            index: controller.bottomNavIndex.value,
+            children: [
+              _buildHomeTab(context),
+              const CategoriesView(),
+              const WishlistView(),
+              const CartView(),
+              const ProfileView(),
+            ],
+          ),
+        ),
+      ),
+      // This shell owns the navigation so it stays visible while tab content
+      // scrolls and while switching between main sections.
+      bottomNavigationBar: _buildBottomNav(context),
+    );
+  }
+
+  Widget _buildHomeTab(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       drawer: const Sidebar(),
@@ -39,8 +69,8 @@ class HomeView extends GetView<HomeController> {
                 Image.asset(
                   'assets/images/logo.png',
                   height: 20,
-                  errorBuilder: (context, error, stackTrace) => const Text(
-                    'ECOM',
+                  errorBuilder: (context, error, stackTrace) => Text(
+                    'APP_NAME'.tr.toUpperCase(),
                     style: TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 20,
@@ -50,27 +80,46 @@ class HomeView extends GetView<HomeController> {
                   ),
                 ),
                 Builder(
-                  builder: (context) => GestureDetector(
-                    onTap: () => Scaffold.of(context).openDrawer(),
-                    child: ClipOval(
-                      child: Image.asset(
-                        'assets/images/avatar.png',
-                        width: 34,
-                        height: 34,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) =>
-                            const CircleAvatar(
+                  builder: (context) {
+                    final userService = Get.isRegistered<UserService>()
+                        ? Get.find<UserService>()
+                        : null;
+                    final isLoggedIn =
+                        userService != null &&
+                        userService.isLoggedIn &&
+                        userService.currentUser.value != null;
+                    return GestureDetector(
+                      onTap: () => Scaffold.of(context).openDrawer(),
+                      child: isLoggedIn
+                          ? ClipOval(
+                              child: Image.asset(
+                                'assets/images/avatar.png',
+                                width: 34,
+                                height: 34,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    const CircleAvatar(
+                                      radius: 17,
+                                      backgroundColor: Colors.black12,
+                                      child: Icon(
+                                        Icons.person,
+                                        size: 20,
+                                        color: Colors.black87,
+                                      ),
+                                    ),
+                              ),
+                            )
+                          : const CircleAvatar(
                               radius: 17,
                               backgroundColor: Colors.black12,
                               child: Icon(
-                                Icons.person,
+                                Icons.person_outline_rounded,
                                 size: 20,
                                 color: Colors.black87,
                               ),
                             ),
-                      ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
               ],
             ),
@@ -140,9 +189,9 @@ class HomeView extends GetView<HomeController> {
             child: Obx(() {
               final products = controller.filteredProducts;
               if (products.isEmpty) {
-                return const Center(
+                return Center(
                   child: Text(
-                    'No products found',
+                    'NO_PRODUCTS_FOUND'.tr,
                     style: TextStyle(color: Colors.grey, fontSize: 16),
                   ),
                 );
@@ -168,7 +217,6 @@ class HomeView extends GetView<HomeController> {
           ),
         ],
       ),
-      bottomNavigationBar: _buildBottomNav(context),
     );
   }
 
@@ -228,8 +276,8 @@ class HomeView extends GetView<HomeController> {
                     fontSize: 14.5,
                     fontWeight: FontWeight.w500,
                   ),
-                  decoration: const InputDecoration(
-                    hintText: 'Search phones, audio, accessories',
+                  decoration: InputDecoration(
+                    hintText: 'SEARCH_PRODUCTS'.tr,
                     hintStyle: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 13.5,
@@ -248,7 +296,7 @@ class HomeView extends GetView<HomeController> {
                 child: hasQuery
                     ? IconButton(
                         key: const ValueKey('clear-search'),
-                        tooltip: 'Clear search',
+                        tooltip: 'CLEAR_SEARCH'.tr,
                         onPressed: controller.clearSearch,
                         icon: Container(
                           width: 26,
@@ -639,7 +687,7 @@ class HomeView extends GetView<HomeController> {
                         controller.addToCart(product);
                       },
                       icon: const Icon(Icons.shopping_bag_outlined, size: 18),
-                      label: const Text('Add to Cart'),
+                      label: Text('ADD_TO_CART'.tr),
                     ),
                   ),
                 ],

@@ -3,7 +3,9 @@ import 'package:get/get.dart';
 
 import '../../../data/services/cart_service.dart';
 import '../../../data/services/wishlist_service.dart';
+import '../../../routes/app_pages.dart';
 import '../../home/controllers/home_controller.dart';
+import '../../cart/controllers/cart_controller.dart';
 import '../../products/controllers/products_controller.dart';
 
 class WishlistController extends GetxController {
@@ -11,8 +13,8 @@ class WishlistController extends GetxController {
 
   ProductsController? get _productsController =>
       Get.isRegistered<ProductsController>()
-          ? Get.find<ProductsController>()
-          : null;
+      ? Get.find<ProductsController>()
+      : null;
 
   List<Product> get allProducts {
     final pc = _productsController;
@@ -36,15 +38,18 @@ class WishlistController extends GetxController {
   }
 
   Future<void> addToCart(Product product) async {
-    final cartService =
-        Get.isRegistered<CartService>() ? Get.find<CartService>() : null;
-    if (cartService != null) {
+    final cartService = Get.isRegistered<CartService>()
+        ? Get.find<CartService>()
+        : null;
+    if (Get.isRegistered<CartController>()) {
+      await Get.find<CartController>().addProduct(product);
+    } else if (cartService != null) {
       await cartService.addItem(product);
     }
 
     Get.snackbar(
-      'Added to Cart',
-      '${product.name} added to your cart',
+      'ADDED_TO_CART'.tr,
+      'PRODUCT_ADDED'.trParams({'name': product.name}),
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: Colors.black87,
       colorText: Colors.white,
@@ -52,5 +57,13 @@ class WishlistController extends GetxController {
       margin: const EdgeInsets.all(16),
       borderRadius: 8,
     );
+  }
+
+  void browseProducts() {
+    if (Get.currentRoute == Routes.HOME && Get.isRegistered<HomeController>()) {
+      Get.find<HomeController>().onBottomNavTapped(0);
+      return;
+    }
+    Get.offAllNamed(Routes.HOME);
   }
 }

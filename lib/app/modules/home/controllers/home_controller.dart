@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../data/services/cart_service.dart';
 import '../../../data/services/wishlist_service.dart';
-import '../../../routes/app_pages.dart';
+import '../../cart/controllers/cart_controller.dart';
 import '../../products/controllers/products_controller.dart';
 
 class HomeController extends GetxController {
@@ -193,13 +193,15 @@ class HomeController extends GetxController {
     final cartService = Get.isRegistered<CartService>()
         ? Get.find<CartService>()
         : null;
-    if (cartService != null) {
+    if (Get.isRegistered<CartController>()) {
+      await Get.find<CartController>().addProduct(product);
+    } else if (cartService != null) {
       await cartService.addItem(product);
     }
 
     Get.snackbar(
-      'Added to Cart',
-      '${product.name} added to your cart',
+      'ADDED_TO_CART'.tr,
+      'PRODUCT_ADDED'.trParams({'name': product.name}),
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: Colors.black87,
       colorText: Colors.white,
@@ -211,27 +213,6 @@ class HomeController extends GetxController {
 
   void onBottomNavTapped(int index) {
     bottomNavIndex.value = index;
-    switch (index) {
-      case 0:
-        // Home
-        break;
-      case 1:
-        // Products / Categories
-        Get.toNamed(Routes.categories);
-        break;
-      case 2:
-        // Favorites
-        Get.toNamed(Routes.wishlist);
-        break;
-      case 3:
-        // Cart
-        Get.toNamed(Routes.cart);
-        break;
-      case 4:
-        // Profile
-        Get.toNamed(Routes.profile);
-        break;
-    }
   }
 
   @override

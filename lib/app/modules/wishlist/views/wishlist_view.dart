@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../routes/app_pages.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/app_ui.dart';
 import '../../products/controllers/products_controller.dart';
@@ -19,9 +18,9 @@ class WishlistView extends GetView<WishlistController> {
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(
-              title: 'Wishlist',
-              subtitle: 'Products saved for later',
+            AppPageHeader(
+              title: 'WISHLIST'.tr,
+              subtitle: 'WISHLIST_SUBTITLE'.tr,
             ),
             Expanded(
               child: Obx(() {
@@ -147,8 +146,8 @@ class WishlistView extends GetView<WishlistController> {
                 ),
               ),
               icon: const Icon(Icons.shopping_bag_outlined, size: 16),
-              label: const Text(
-                'Add',
+              label: Text(
+                'ADD'.tr,
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
               ),
             ),
@@ -184,11 +183,11 @@ class WishlistView extends GetView<WishlistController> {
   Widget _buildEmptyState() {
     return AppEmptyState(
       icon: Icons.favorite_border_rounded,
-      title: 'Your wishlist is empty',
-      message: 'Tap the heart on any product to save it here.',
+      title: 'WISHLIST_EMPTY'.tr,
+      message: 'WISHLIST_EMPTY_MESSAGE'.tr,
       action: ElevatedButton(
-        onPressed: () => Get.offAllNamed(Routes.home),
-        child: const Text('Browse Products'),
+        onPressed: controller.browseProducts,
+        child: Text('BROWSE_PRODUCTS'.tr),
       ),
     );
   }
