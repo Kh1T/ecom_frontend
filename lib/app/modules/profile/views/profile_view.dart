@@ -141,7 +141,7 @@ class ProfileView extends StatelessWidget {
           _MenuTile(
             icon: Icons.favorite_border_rounded,
             title: 'WISHLIST'.tr,
-            onTap: () => Get.toNamed(Routes.WISHLIST),
+            onTap: () => Get.toNamed(Routes.wishlist),
           ),
           const _MenuDivider(),
           _MenuTile(

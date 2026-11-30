@@ -74,10 +74,7 @@ class AppPages {
       page: () => const CheckoutView(),
       binding: CheckoutBinding(),
     ),
-    GetPage(
-      name: _Paths.orderSuccess,
-      page: () => const OrderSuccessView(),
-    ),
+    GetPage(name: _Paths.orderSuccess, page: () => const OrderSuccessView()),
     GetPage(
       name: _Paths.wishlist,
       page: () => const WishlistView(),

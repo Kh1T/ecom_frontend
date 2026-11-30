@@ -52,8 +52,9 @@ class CheckoutController extends GetxController {
     ),
   ];
 
-  PaymentMethodOption get selectedPayment => paymentMethods
-      .firstWhere((method) => method.id == selectedPaymentId.value);
+  PaymentMethodOption get selectedPayment => paymentMethods.firstWhere(
+    (method) => method.id == selectedPaymentId.value,
+  );
 
   void selectPayment(String id) => selectedPaymentId.value = id;
 

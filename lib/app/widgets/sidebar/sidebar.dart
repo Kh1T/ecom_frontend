@@ -2,18 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../data/services/user_service.dart';
-import '../../modules/dashboard/controllers/language_controller.dart';
 import '../../routes/app_pages.dart';
 import '../../theme/app_theme.dart';
 
 class Sidebar extends StatefulWidget {
-
   const Sidebar({super.key});
-
-  static const _ink = Color(0xFF1C1C1E);
-  static const _accent = Color(0xFFEE5D26);
-  static const _muted = Color(0xFF9E9EA4);
-  static const _line = Color(0xFFE2E2E6);
 
   @override
   State<Sidebar> createState() => _SidebarState();
@@ -67,25 +60,25 @@ class _SidebarState extends State<Sidebar> {
                     icon: Icons.home_outlined,
                     selectedIcon: Icons.home_rounded,
                     title: 'Home',
-                    route: Routes.HOME,
+                    route: Routes.home,
                   ),
                   const _NavigationTile(
                     icon: Icons.grid_view_outlined,
                     selectedIcon: Icons.grid_view_rounded,
                     title: 'Categories',
-                    route: Routes.CATEGORIES,
+                    route: Routes.categories,
                   ),
                   const _NavigationTile(
                     icon: Icons.devices_other_outlined,
                     selectedIcon: Icons.devices_other_rounded,
                     title: 'All products',
-                    route: Routes.PRODUCTS,
+                    route: Routes.products,
                   ),
                   const _NavigationTile(
                     icon: Icons.search_rounded,
                     selectedIcon: Icons.manage_search_rounded,
                     title: 'Search',
-                    route: Routes.SEARCH,
+                    route: Routes.search,
                   ),
                   const SizedBox(height: 18),
                   const _SectionLabel('My account'),
@@ -94,19 +87,19 @@ class _SidebarState extends State<Sidebar> {
                     icon: Icons.favorite_border_rounded,
                     selectedIcon: Icons.favorite_rounded,
                     title: 'Wishlist',
-                    route: Routes.WISHLIST,
+                    route: Routes.wishlist,
                   ),
                   const _NavigationTile(
                     icon: Icons.shopping_bag_outlined,
                     selectedIcon: Icons.shopping_bag_rounded,
                     title: 'Shopping bag',
-                    route: Routes.CART,
+                    route: Routes.cart,
                   ),
                   const _NavigationTile(
                     icon: Icons.person_outline_rounded,
                     selectedIcon: Icons.person_rounded,
                     title: 'Profile',
-                    route: Routes.PROFILE,
+                    route: Routes.profile,
                   ),
                   const SizedBox(height: 18),
                   const _SectionLabel('Workspace'),
@@ -115,7 +108,7 @@ class _SidebarState extends State<Sidebar> {
                     icon: Icons.space_dashboard_outlined,
                     selectedIcon: Icons.space_dashboard_rounded,
                     title: 'Dashboard',
-                    route: Routes.DASHBOARD,
+                    route: Routes.dashboard,
                   ),
                   if (userService != null)
                     Obx(() {
@@ -127,7 +120,7 @@ class _SidebarState extends State<Sidebar> {
                         icon: Icons.admin_panel_settings_outlined,
                         selectedIcon: Icons.admin_panel_settings_rounded,
                         title: 'Store management',
-                        route: Routes.ADMIN,
+                        route: Routes.admin,
                       );
                     }),
                 ],
@@ -214,7 +207,7 @@ class _SidebarState extends State<Sidebar> {
         initial: name.isNotEmpty ? name[0].toUpperCase() : 'U',
         badge: user.role.isNotEmpty ? user.role : 'Member',
         avatarAsset: 'assets/images/avatar.png',
-        onTap: () => Get.toNamed(Routes.PROFILE),
+        onTap: () => Get.toNamed(Routes.profile),
       );
     });
   }
@@ -226,7 +219,7 @@ class _SidebarState extends State<Sidebar> {
       initial: 'E',
       badge: 'Guest',
       icon: Icons.person_outline_rounded,
-      onTap: () => Get.toNamed(Routes.AUTHENTICATION),
+      onTap: () => Get.toNamed(Routes.authentication),
     );
   }
 
@@ -235,7 +228,7 @@ class _SidebarState extends State<Sidebar> {
       return _SessionButton(
         icon: Icons.login_rounded,
         label: 'Sign in or register',
-        onTap: () => Get.toNamed(Routes.AUTHENTICATION),
+        onTap: () => Get.toNamed(Routes.authentication),
       );
     }
 
@@ -248,9 +241,9 @@ class _SidebarState extends State<Sidebar> {
         onTap: () {
           if (isLoggedIn) {
             userService.clear();
-            Get.offAllNamed(Routes.HOME);
+            Get.offAllNamed(Routes.home);
           } else {
-            Get.toNamed(Routes.AUTHENTICATION);
+            Get.toNamed(Routes.authentication);
           }
         },
       );

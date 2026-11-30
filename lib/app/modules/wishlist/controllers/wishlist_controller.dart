@@ -60,10 +60,10 @@ class WishlistController extends GetxController {
   }
 
   void browseProducts() {
-    if (Get.currentRoute == Routes.HOME && Get.isRegistered<HomeController>()) {
+    if (Get.currentRoute == Routes.home && Get.isRegistered<HomeController>()) {
       Get.find<HomeController>().onBottomNavTapped(0);
       return;
     }
-    Get.offAllNamed(Routes.HOME);
+    Get.offAllNamed(Routes.home);
   }
 }

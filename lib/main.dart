@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/dependency_injection.dart';
 import 'app/lang/app_translations.dart';
+import 'app/modules/dashboard/controllers/language_controller.dart';
 import 'app/routes/app_pages.dart';
 import 'app/theme/app_theme.dart';
 
@@ -36,14 +37,10 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       translations: AppTranslations(),
-      locale: const Locale('en', 'US'),
-      fallbackLocale: const Locale('en', 'US'),
-      initialRoute: AppPages.INITIAL,
-      getPages: AppPages.routes,
-      // GetX i18n
-      translations: AppTranslations(),
       locale: initialLocale,
       fallbackLocale: const Locale('en', 'US'),
+      initialRoute: AppPages.initial,
+      getPages: AppPages.routes,
     );
   }
 }

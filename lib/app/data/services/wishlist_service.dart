@@ -46,9 +46,6 @@ class WishlistService extends GetxService {
   }
 
   Future<void> _persist() async {
-    await _prefs?.setStringList(
-      _key,
-      favoriteIds.map((id) => '$id').toList(),
-    );
+    await _prefs?.setStringList(_key, favoriteIds.map((id) => '$id').toList());
   }
 }

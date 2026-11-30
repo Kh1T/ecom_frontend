@@ -67,7 +67,8 @@ class CartService extends GetxService {
   }
 
   Future<void> removeItem(int productId) async {
-    final items = await getCartItems()..removeWhere((i) => i.product.id == productId);
+    final items = await getCartItems()
+      ..removeWhere((i) => i.product.id == productId);
     await saveCartItems(items);
   }
 

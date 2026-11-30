@@ -36,7 +36,7 @@ class AppPageHeader extends StatelessWidget {
                 if (Get.key.currentState?.canPop() ?? false) {
                   Get.back();
                 } else {
-                  Get.offAllNamed(Routes.HOME);
+                  Get.offAllNamed(Routes.home);
                 }
               },
               icon: const Icon(Icons.arrow_back_rounded),

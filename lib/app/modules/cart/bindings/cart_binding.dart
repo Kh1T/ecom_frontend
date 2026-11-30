@@ -9,8 +9,6 @@ class CartBinding extends Bindings {
     if (!Get.isRegistered<CartService>()) {
       Get.putAsync<CartService>(() => CartService().init());
     }
-    Get.lazyPut<CartController>(
-      () => CartController(),
-    );
+    Get.lazyPut<CartController>(() => CartController());
   }
 }

@@ -77,11 +77,11 @@ class CartController extends GetxController {
   }
 
   void startShopping() {
-    if (Get.currentRoute == Routes.HOME && Get.isRegistered<HomeController>()) {
+    if (Get.currentRoute == Routes.home && Get.isRegistered<HomeController>()) {
       Get.find<HomeController>().onBottomNavTapped(0);
       return;
     }
-    Get.offAllNamed(Routes.HOME);
+    Get.offAllNamed(Routes.home);
   }
 
   Future<void> clearCart() async {

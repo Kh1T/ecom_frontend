@@ -142,10 +142,11 @@ class AuthenticationController extends GetxController {
     );
     _storage.token = 'offline_demo_${user.id}';
     _storage.user = user;
-    if (Get.isRegistered<UserService>())
+    if (Get.isRegistered<UserService>()) {
       Get.find<UserService>().currentUser.value = user;
+    }
     Get.snackbar('Demo mode', successMessage);
-    Get.offAllNamed<dynamic>(Routes.HOME);
+    Get.offAllNamed<dynamic>(Routes.home);
   }
 
   String _nameFromEmail(String email) {
