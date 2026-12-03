@@ -54,3 +54,6 @@ app.*.map.json
 # AGENTS
 AGENTS.md
 kilo.jsonc
+
+# Env
+.env
