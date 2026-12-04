@@ -17,6 +17,8 @@ class WishlistBinding extends Bindings {
     if (!Get.isRegistered<ProductsController>()) {
       Get.lazyPut<ProductsController>(() => ProductsController());
     }
-    Get.lazyPut<WishlistController>(() => WishlistController());
+    if (!Get.isRegistered<WishlistController>()) {
+      Get.put<WishlistController>(WishlistController(), permanent: true);
+    }
   }
 }

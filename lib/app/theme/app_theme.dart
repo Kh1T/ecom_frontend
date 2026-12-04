@@ -28,7 +28,6 @@ abstract final class AppRadii {
 }
 
 class AppTheme {
-  
   static const fontFamily = 'PlusJakartaSans';
   static const fontFamilyFallback = <String>['KantumruyPro'];
 
@@ -54,64 +53,63 @@ class AppTheme {
       fontFamilyFallback: fontFamilyFallback,
     );
 
-    final textTheme = base.textTheme.copyWith(
-      headlineLarge: const TextStyle(
-        fontSize: 30,
-        height: 1.15,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.8,
-        color: AppColors.textPrimary,
-      ),
-      headlineMedium: const TextStyle(
-        fontSize: 24,
-        height: 1.2,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.5,
-        color: AppColors.textPrimary,
-      ),
-      headlineSmall: const TextStyle(
-        fontSize: 20,
-        height: 1.25,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.35,
-        color: AppColors.textPrimary,
-      ),
-      titleLarge: const TextStyle(
-        fontSize: 18,
-        height: 1.3,
-        fontWeight: FontWeight.w700,
-        color: AppColors.textPrimary,
-      ),
-      titleMedium: const TextStyle(
-        fontSize: 16,
-        height: 1.35,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
-      ),
-      bodyLarge: const TextStyle(
-        fontSize: 16,
-        height: 1.5,
-        color: AppColors.textPrimary,
-      ),
-      bodyMedium: const TextStyle(
-        fontSize: 14,
-        height: 1.45,
-        color: AppColors.textPrimary,
-      ),
-      bodySmall: const TextStyle(
-        fontSize: 12,
-        height: 1.4,
-        color: AppColors.textSecondary,
-      ),
-      labelLarge: const TextStyle(
-        fontSize: 15,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0,
-      ),
-    ).apply(
-      fontFamily: fontFamily,
-      fontFamilyFallback: fontFamilyFallback,
-    );
+    final textTheme = base.textTheme
+        .copyWith(
+          headlineLarge: const TextStyle(
+            fontSize: 30,
+            height: 1.15,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.8,
+            color: AppColors.textPrimary,
+          ),
+          headlineMedium: const TextStyle(
+            fontSize: 24,
+            height: 1.2,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.5,
+            color: AppColors.textPrimary,
+          ),
+          headlineSmall: const TextStyle(
+            fontSize: 20,
+            height: 1.25,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.35,
+            color: AppColors.textPrimary,
+          ),
+          titleLarge: const TextStyle(
+            fontSize: 18,
+            height: 1.3,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+          ),
+          titleMedium: const TextStyle(
+            fontSize: 16,
+            height: 1.35,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+          bodyLarge: const TextStyle(
+            fontSize: 16,
+            height: 1.5,
+            color: AppColors.textPrimary,
+          ),
+          bodyMedium: const TextStyle(
+            fontSize: 14,
+            height: 1.45,
+            color: AppColors.textPrimary,
+          ),
+          bodySmall: const TextStyle(
+            fontSize: 12,
+            height: 1.4,
+            color: AppColors.textSecondary,
+          ),
+          labelLarge: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0,
+          ),
+        )
+        .apply(fontFamily: fontFamily, fontFamilyFallback: fontFamilyFallback);
 
     OutlineInputBorder inputBorder(Color color, [double width = 1]) {
       return OutlineInputBorder(

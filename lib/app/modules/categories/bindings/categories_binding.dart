@@ -9,6 +9,8 @@ class CategoriesBinding extends Bindings {
     if (!Get.isRegistered<ProductsController>()) {
       Get.lazyPut<ProductsController>(() => ProductsController());
     }
-    Get.lazyPut<CategoriesController>(() => CategoriesController());
+    if (!Get.isRegistered<CategoriesController>()) {
+      Get.put<CategoriesController>(CategoriesController(), permanent: true);
+    }
   }
 }
