@@ -1,11 +1,9 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../config/app_config.dart';
 import '../../../data/providers/admin_product_provider.dart';
-import '../../../data/services/storage_service.dart';
 
 class Product {
   final int id;
@@ -39,7 +37,9 @@ class Product {
 
   /// Returns the first available image URL, or null if empty
   String? get firstImageUrl =>
-      imageUrls.isNotEmpty && imageUrls.first.isNotEmpty ? imageUrls.first : null;
+      imageUrls.isNotEmpty && imageUrls.first.isNotEmpty
+      ? imageUrls.first
+      : null;
 
   /// Resolves a single image URL against the API base URL if it is relative.
   String? get resolvedFirstImageUrl {
@@ -74,7 +74,8 @@ class Product {
       description: json['description'] as String?,
       category: json['category'] as String? ?? 'Uncategorized',
       price: (json['price'] as num?)?.toDouble() ?? 0.0,
-      stockQuantity: (json['stockQuantity'] as num?)?.toInt() ??
+      stockQuantity:
+          (json['stockQuantity'] as num?)?.toInt() ??
           (json['stock'] as num?)?.toInt() ??
           (json['quantity'] as num?)?.toInt() ??
           0,
@@ -87,19 +88,19 @@ class Product {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'description': description,
-        'category': category,
-        'price': price,
-        'stockQuantity': stockQuantity,
-        'stock': stockQuantity,
-        'sku': sku,
-        'imageUrls': imageUrls,
-        'status': status,
-        if (createdAt != null) 'createdAt': createdAt,
-        if (updatedAt != null) 'updatedAt': updatedAt,
-      };
+    'id': id,
+    'name': name,
+    'description': description,
+    'category': category,
+    'price': price,
+    'stockQuantity': stockQuantity,
+    'stock': stockQuantity,
+    'sku': sku,
+    'imageUrls': imageUrls,
+    'status': status,
+    if (createdAt != null) 'createdAt': createdAt,
+    if (updatedAt != null) 'updatedAt': updatedAt,
+  };
 }
 
 class ProductsController extends GetxController {
@@ -130,7 +131,8 @@ class ProductsController extends GetxController {
       if (data is List<dynamic>) {
         list = data;
       } else if (data is Map<String, dynamic>) {
-        final nested = data['content'] ??
+        final nested =
+            data['content'] ??
             data['data'] ??
             data['products'] ??
             data['items'] ??
@@ -152,8 +154,7 @@ class ProductsController extends GetxController {
       products.assignAll(parsed);
       _updateCategories();
     } catch (e) {
-      _logDioError('fetchProducts', e);
-      Get.snackbar('Error', 'Failed to load products: ${_errorMessage(e)}');
+      debugPrint('Mock catalog could not be loaded: $e');
     } finally {
       isLoading.value = false;
     }
@@ -182,7 +183,6 @@ class ProductsController extends GetxController {
       }
     } catch (e) {
       debugPrint('Failed to create product: $e');
-      Get.snackbar('Error', 'Failed to create product');
     }
   }
 
@@ -200,7 +200,6 @@ class ProductsController extends GetxController {
       }
     } catch (e) {
       debugPrint('Failed to update product: $e');
-      Get.snackbar('Error', 'Failed to update product');
     }
   }
 
@@ -212,7 +211,6 @@ class ProductsController extends GetxController {
       Get.snackbar('Success', 'Product deleted');
     } catch (e) {
       debugPrint('Failed to delete product: $e');
-      Get.snackbar('Error', 'Failed to delete product');
     }
   }
 
@@ -239,7 +237,6 @@ class ProductsController extends GetxController {
       Get.snackbar('Success', 'Status updated');
     } catch (e) {
       debugPrint('Failed to update status: $e');
-      Get.snackbar('Error', 'Failed to update status');
     }
   }
 
@@ -291,11 +288,7 @@ class ProductsController extends GetxController {
       Get.snackbar('Success', 'Product image uploaded successfully');
       return true;
     } catch (e) {
-      _logDioError('addProductImage', e);
-      Get.snackbar(
-        'Error',
-        'Failed to upload product image: ${_errorMessage(e)}',
-      );
+      debugPrint('Failed to add mock product image: $e');
       return false;
     } finally {
       isLoading.value = false;
@@ -319,8 +312,9 @@ class ProductsController extends GetxController {
       if (pickedFile == null) return false;
 
       final bytes = await pickedFile.readAsBytes();
-      final filename =
-          pickedFile.name.isNotEmpty ? pickedFile.name : 'product_image.jpg';
+      final filename = pickedFile.name.isNotEmpty
+          ? pickedFile.name
+          : 'product_image.jpg';
 
       return await addProductImage(
         id: productId,
@@ -330,7 +324,6 @@ class ProductsController extends GetxController {
       );
     } catch (e) {
       debugPrint('Error picking image: $e');
-      Get.snackbar('Error', 'Failed to select image: $e');
       return false;
     }
   }
@@ -342,7 +335,6 @@ class ProductsController extends GetxController {
       Get.snackbar('Success', 'Image deleted');
     } catch (e) {
       debugPrint('Failed to delete image: $e');
-      Get.snackbar('Error', 'Failed to delete image');
     }
   }
 
@@ -352,7 +344,6 @@ class ProductsController extends GetxController {
       Get.snackbar('Success', 'Variant added');
     } catch (e) {
       debugPrint('Failed to add variant: $e');
-      Get.snackbar('Error', 'Failed to add variant');
     }
   }
 
@@ -366,7 +357,6 @@ class ProductsController extends GetxController {
       Get.snackbar('Success', 'Variant updated');
     } catch (e) {
       debugPrint('Failed to update variant: $e');
-      Get.snackbar('Error', 'Failed to update variant');
     }
   }
 
@@ -375,31 +365,5 @@ class ProductsController extends GetxController {
   void _updateCategories() {
     final all = products.map((p) => p.category).toSet().toList();
     categories.assignAll(['All', ...all]);
-  }
-
-  void _logDioError(String action, dynamic error) {
-    final token = Get.find<StorageService>().token;
-    debugPrint('=== $action error ===');
-    debugPrint('Stored token: $token');
-    if (error is DioException) {
-      debugPrint('Request path: ${error.requestOptions.path}');
-      debugPrint('Request headers: ${error.requestOptions.headers}');
-      debugPrint('Response status: ${error.response?.statusCode}');
-      debugPrint('Response data: ${error.response?.data}');
-    } else {
-      debugPrint('Error: $error');
-    }
-    debugPrint('=====================');
-  }
-
-  String _errorMessage(dynamic error) {
-    if (error is DioException && error.response?.data != null) {
-      final data = error.response!.data;
-      if (data is Map<String, dynamic>) {
-        final msg = data['message'] ?? data['error'];
-        if (msg != null) return msg.toString();
-      }
-    }
-    return error.toString();
   }
 }

@@ -22,7 +22,9 @@ class StorageService {
       final prefs = await SharedPreferences.getInstance();
       return StorageService(prefs);
     } catch (e) {
-      debugPrint('Warning: SharedPreferences failed to initialize, using in-memory: $e');
+      debugPrint(
+        'Warning: SharedPreferences failed to initialize, using in-memory: $e',
+      );
       return StorageService();
     }
   }

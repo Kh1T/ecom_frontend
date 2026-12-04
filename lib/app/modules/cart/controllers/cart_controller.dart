@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../data/services/cart_service.dart';
+import '../../../routes/app_pages.dart';
+import '../../home/controllers/home_controller.dart';
 import '../../products/controllers/products_controller.dart';
 
 class CartItem {
@@ -25,9 +27,9 @@ class CartItem {
 }
 
 class CartController extends GetxController {
-  final CartService _cartService = Get.find<CartService>();
+  CartService get _cartService => Get.find<CartService>();
   final cartItems = <CartItem>[].obs;
-  final isLoading = true.obs;
+  final isLoading = false.obs;
 
   @override
   void onInit() {
@@ -37,13 +39,17 @@ class CartController extends GetxController {
 
   Future<void> loadCart() async {
     isLoading.value = true;
-    final items = await _cartService.getCartItems();
-    cartItems.assignAll(items);
-    isLoading.value = false;
+    try {
+      final items = await _cartService.getCartItems();
+      cartItems.assignAll(items);
+    } catch (e) {
+      debugPrint('Failed to load local cart: $e');
+    } finally {
+      isLoading.value = false;
+    }
   }
 
-  double get totalPrice =>
-      cartItems.fold(0.0, (sum, item) => sum + item.total);
+  double get totalPrice => cartItems.fold(0.0, (sum, item) => sum + item.total);
 
   Future<void> increaseQuantity(CartItem item) async {
     item.quantity.value++;
@@ -62,6 +68,20 @@ class CartController extends GetxController {
   Future<void> removeItem(CartItem item) async {
     cartItems.remove(item);
     await _cartService.removeItem(item.product.id);
+  }
+
+  /// Adds an item and refreshes the reactive cart list used by the tab.
+  Future<void> addProduct(Product product) async {
+    await _cartService.addItem(product);
+    await loadCart();
+  }
+
+  void startShopping() {
+    if (Get.currentRoute == Routes.home && Get.isRegistered<HomeController>()) {
+      Get.find<HomeController>().onBottomNavTapped(0);
+      return;
+    }
+    Get.offAllNamed(Routes.home);
   }
 
   Future<void> clearCart() async {

@@ -31,10 +31,10 @@ class UserModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'email': email,
-        'firstName': firstName,
-        'lastName': lastName,
-        'role': role,
-      };
+    'id': id,
+    'email': email,
+    'firstName': firstName,
+    'lastName': lastName,
+    'role': role,
+  };
 }

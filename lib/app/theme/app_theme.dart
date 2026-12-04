@@ -28,6 +28,10 @@ abstract final class AppRadii {
 }
 
 class AppTheme {
+  
+  static const fontFamily = 'PlusJakartaSans';
+  static const fontFamilyFallback = <String>['KantumruyPro'];
+
   static ThemeData get light {
     const colorScheme = ColorScheme.light(
       primary: AppColors.primary,
@@ -46,6 +50,8 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.background,
       splashFactory: InkSparkle.splashFactory,
       visualDensity: VisualDensity.standard,
+      fontFamily: fontFamily,
+      fontFamilyFallback: fontFamilyFallback,
     );
 
     final textTheme = base.textTheme.copyWith(
@@ -102,6 +108,9 @@ class AppTheme {
         fontWeight: FontWeight.w600,
         letterSpacing: 0,
       ),
+    ).apply(
+      fontFamily: fontFamily,
+      fontFamilyFallback: fontFamilyFallback,
     );
 
     OutlineInputBorder inputBorder(Color color, [double width = 1]) {
@@ -121,6 +130,8 @@ class AppTheme {
         foregroundColor: AppColors.textPrimary,
         surfaceTintColor: Colors.transparent,
         titleTextStyle: TextStyle(
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
           fontSize: 20,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.35,
@@ -157,9 +168,19 @@ class AppTheme {
           horizontal: AppSpacing.md,
           vertical: 15,
         ),
-        hintStyle: const TextStyle(color: AppColors.textSecondary),
-        labelStyle: const TextStyle(color: AppColors.textSecondary),
+        hintStyle: const TextStyle(
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
+          color: AppColors.textSecondary,
+        ),
+        labelStyle: const TextStyle(
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
+          color: AppColors.textSecondary,
+        ),
         floatingLabelStyle: const TextStyle(
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
           color: AppColors.textPrimary,
           fontWeight: FontWeight.w600,
         ),
@@ -181,7 +202,12 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadii.medium),
           ),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+            fontFamily: fontFamily,
+            fontFamilyFallback: fontFamilyFallback,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -194,13 +220,22 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadii.medium),
           ),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+            fontFamily: fontFamily,
+            fontFamilyFallback: fontFamilyFallback,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.textPrimary,
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+            fontFamily: fontFamily,
+            fontFamilyFallback: fontFamilyFallback,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       chipTheme: base.chipTheme.copyWith(
@@ -213,10 +248,14 @@ class AppTheme {
           borderRadius: BorderRadius.circular(AppRadii.small),
         ),
         labelStyle: const TextStyle(
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
           color: AppColors.textPrimary,
           fontWeight: FontWeight.w500,
         ),
         secondaryLabelStyle: const TextStyle(
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
           color: Colors.white,
           fontWeight: FontWeight.w600,
         ),
@@ -226,18 +265,27 @@ class AppTheme {
         indicatorColor: AppColors.primary,
         selectedIconTheme: IconThemeData(color: Colors.white),
         selectedLabelTextStyle: TextStyle(
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
           color: AppColors.textPrimary,
           fontWeight: FontWeight.w700,
         ),
-        unselectedIconTheme: IconThemeData(color: AppColors.textSecondary),
-        unselectedLabelTextStyle: TextStyle(color: AppColors.textSecondary),
+        unselectedLabelTextStyle: TextStyle(
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
+          color: AppColors.textSecondary,
+        ),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
         color: AppColors.primary,
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.primary,
-        contentTextStyle: const TextStyle(color: Colors.white),
+        contentTextStyle: const TextStyle(
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
+          color: Colors.white,
+        ),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.small),

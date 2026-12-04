@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../models/user_model.dart';
@@ -19,30 +18,19 @@ class UserService extends GetxService {
   void onInit() {
     super.onInit();
     currentUser.value = _storage.user;
-    if (isLoggedIn && !(_storage.token?.startsWith('dummy_') ?? false)) {
+    if (isLoggedIn) {
       fetchCurrentUser();
     }
   }
 
   Future<UserModel?> fetchCurrentUser() async {
     if (!isLoggedIn) return null;
-    if (_storage.token?.startsWith('dummy_') ?? false) {
-      currentUser.value = _storage.user;
-      return _storage.user;
-    }
-    try {
-      isLoading.value = true;
-      final user = await _authProvider.getCurrentUser();
-      currentUser.value = user;
-      _storage.user = user;
-      debugPrint('Current user loaded: ${user.fullName} (${user.role})');
-      return user;
-    } catch (e) {
-      debugPrint('Failed to fetch current user (/api/auth/me): $e');
-      return _storage.user;
-    } finally {
-      isLoading.value = false;
-    }
+    isLoading.value = true;
+    final user = _storage.user ?? await _authProvider.getCurrentUser();
+    currentUser.value = user;
+    _storage.user = user;
+    isLoading.value = false;
+    return user;
   }
 
   void clear() {

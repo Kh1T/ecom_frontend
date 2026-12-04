@@ -16,32 +16,33 @@ class CartView extends GetView<CartController> {
       body: SafeArea(
         child: Column(
           children: [
-            const AppPageHeader(
-              title: 'Your cart',
-              subtitle: 'Review items before checkout',
-            ),
+            AppPageHeader(title: 'YOUR_CART'.tr, subtitle: 'REVIEW_CART'.tr),
 
             // Cart items or empty state
             Expanded(
-              child: Obx(
-                () => controller.cartItems.isEmpty
-                    ? _buildEmptyState()
-                    : ListView.builder(
-                        physics: const BouncingScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        itemCount: controller.cartItems.length,
-                        itemBuilder: (context, index) {
-                          final item = controller.cartItems[index];
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: _buildCartItem(item),
-                          );
-                        },
-                      ),
-              ),
+              child: Obx(() {
+                if (controller.isLoading.value) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (controller.cartItems.isEmpty) {
+                  return _buildEmptyState();
+                }
+                return ListView.builder(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  itemCount: controller.cartItems.length,
+                  itemBuilder: (context, index) {
+                    final item = controller.cartItems[index];
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: _buildCartItem(item),
+                    );
+                  },
+                );
+              }),
             ),
 
             // Total and checkout
@@ -62,8 +63,8 @@ class CartView extends GetView<CartController> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text(
-                                'Total Price :',
+                              Text(
+                                'TOTAL_PRICE'.tr,
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w500,
@@ -97,8 +98,8 @@ class CartView extends GetView<CartController> {
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                               ),
-                              child: const Text(
-                                'Checkout',
+                              child: Text(
+                                'CHECKOUT'.tr,
                                 style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w600,
@@ -185,8 +186,8 @@ class CartView extends GetView<CartController> {
                 // Color / Size
                 Row(
                   children: [
-                    const Text(
-                      'Color /',
+                    Text(
+                      '${'COLOR'.tr} /',
                       style: TextStyle(
                         fontSize: 14,
                         color: AppColors.textSecondary,
@@ -203,7 +204,7 @@ class CartView extends GetView<CartController> {
                     ),
                     const SizedBox(width: 10),
                     Text(
-                      '|  Size/${item.size}',
+                      '|  ${'SIZE'.tr}/${item.size}',
                       style: const TextStyle(
                         fontSize: 14,
                         color: AppColors.textSecondary,
@@ -262,11 +263,11 @@ class CartView extends GetView<CartController> {
   Widget _buildEmptyState() {
     return AppEmptyState(
       icon: Icons.shopping_bag_outlined,
-      title: 'Your cart is empty',
-      message: 'Looks like you haven\'t added anything to your cart yet.',
+      title: 'CART_EMPTY'.tr,
+      message: 'CART_EMPTY_MESSAGE'.tr,
       action: ElevatedButton(
-        onPressed: () => Get.back(),
-        child: const Text('Start Shopping'),
+        onPressed: controller.startShopping,
+        child: Text('START_SHOPPING'.tr),
       ),
     );
   }

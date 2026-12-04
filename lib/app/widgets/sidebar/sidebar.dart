@@ -5,26 +5,33 @@ import '../../data/services/user_service.dart';
 import '../../routes/app_pages.dart';
 import '../../theme/app_theme.dart';
 
-class Sidebar extends StatelessWidget {
+class Sidebar extends StatefulWidget {
   const Sidebar({super.key});
 
-  static const _ink = Color(0xFF1C1C1E);
-  static const _accent = Color(0xFFEE5D26);
-  static const _muted = Color(0xFF9E9EA4);
-  static const _line = Color(0xFFE2E2E6);
-
   @override
-  Widget build(BuildContext context) {
+  State<Sidebar> createState() => _SidebarState();
+}
+
+class _SidebarState extends State<Sidebar> {
+  @override
+  void initState() {
+    super.initState();
     final userService = Get.isRegistered<UserService>()
         ? Get.find<UserService>()
         : null;
-
     if (userService != null &&
         userService.isLoggedIn &&
         userService.currentUser.value == null &&
         !userService.isLoading.value) {
       userService.fetchCurrentUser();
     }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final userService = Get.isRegistered<UserService>()
+        ? Get.find<UserService>()
+        : null;
 
     return Drawer(
       width: 316,
@@ -53,25 +60,25 @@ class Sidebar extends StatelessWidget {
                     icon: Icons.home_outlined,
                     selectedIcon: Icons.home_rounded,
                     title: 'Home',
-                    route: Routes.HOME,
+                    route: Routes.home,
                   ),
                   const _NavigationTile(
                     icon: Icons.grid_view_outlined,
                     selectedIcon: Icons.grid_view_rounded,
                     title: 'Categories',
-                    route: Routes.CATEGORIES,
+                    route: Routes.categories,
                   ),
                   const _NavigationTile(
                     icon: Icons.devices_other_outlined,
                     selectedIcon: Icons.devices_other_rounded,
                     title: 'All products',
-                    route: Routes.PRODUCTS,
+                    route: Routes.products,
                   ),
                   const _NavigationTile(
                     icon: Icons.search_rounded,
                     selectedIcon: Icons.manage_search_rounded,
                     title: 'Search',
-                    route: Routes.SEARCH,
+                    route: Routes.search,
                   ),
                   const SizedBox(height: 18),
                   const _SectionLabel('My account'),
@@ -80,19 +87,19 @@ class Sidebar extends StatelessWidget {
                     icon: Icons.favorite_border_rounded,
                     selectedIcon: Icons.favorite_rounded,
                     title: 'Wishlist',
-                    route: Routes.WISHLIST,
+                    route: Routes.wishlist,
                   ),
                   const _NavigationTile(
                     icon: Icons.shopping_bag_outlined,
                     selectedIcon: Icons.shopping_bag_rounded,
                     title: 'Shopping bag',
-                    route: Routes.CART,
+                    route: Routes.cart,
                   ),
                   const _NavigationTile(
                     icon: Icons.person_outline_rounded,
                     selectedIcon: Icons.person_rounded,
                     title: 'Profile',
-                    route: Routes.PROFILE,
+                    route: Routes.profile,
                   ),
                   const SizedBox(height: 18),
                   const _SectionLabel('Workspace'),
@@ -101,7 +108,7 @@ class Sidebar extends StatelessWidget {
                     icon: Icons.space_dashboard_outlined,
                     selectedIcon: Icons.space_dashboard_rounded,
                     title: 'Dashboard',
-                    route: Routes.DASHBOARD,
+                    route: Routes.dashboard,
                   ),
                   if (userService != null)
                     Obx(() {
@@ -113,7 +120,7 @@ class Sidebar extends StatelessWidget {
                         icon: Icons.admin_panel_settings_outlined,
                         selectedIcon: Icons.admin_panel_settings_rounded,
                         title: 'Store management',
-                        route: Routes.ADMIN,
+                        route: Routes.admin,
                       );
                     }),
                 ],
@@ -200,7 +207,7 @@ class Sidebar extends StatelessWidget {
         initial: name.isNotEmpty ? name[0].toUpperCase() : 'U',
         badge: user.role.isNotEmpty ? user.role : 'Member',
         avatarAsset: 'assets/images/avatar.png',
-        onTap: () => Get.toNamed(Routes.PROFILE),
+        onTap: () => Get.toNamed(Routes.profile),
       );
     });
   }
@@ -211,8 +218,8 @@ class Sidebar extends StatelessWidget {
       detail: 'Sign in for orders and saved items',
       initial: 'E',
       badge: 'Guest',
-      avatarAsset: 'assets/images/avatar.png',
-      onTap: () => Get.toNamed(Routes.AUTHENTICATION),
+      icon: Icons.person_outline_rounded,
+      onTap: () => Get.toNamed(Routes.authentication),
     );
   }
 
@@ -221,22 +228,22 @@ class Sidebar extends StatelessWidget {
       return _SessionButton(
         icon: Icons.login_rounded,
         label: 'Sign in or register',
-        onTap: () => Get.toNamed(Routes.AUTHENTICATION),
+        onTap: () => Get.toNamed(Routes.authentication),
       );
     }
 
     return Obx(() {
-      final isLoggedIn =
-          userService.isLoggedIn && userService.currentUser.value != null;
+      final user = userService.currentUser.value;
+      final isLoggedIn = userService.isLoggedIn && user != null;
       return _SessionButton(
         icon: isLoggedIn ? Icons.logout_rounded : Icons.login_rounded,
         label: isLoggedIn ? 'Log out' : 'Sign in or register',
         onTap: () {
           if (isLoggedIn) {
             userService.clear();
-            Get.offAllNamed(Routes.HOME);
+            Get.offAllNamed(Routes.home);
           } else {
-            Get.toNamed(Routes.AUTHENTICATION);
+            Get.toNamed(Routes.authentication);
           }
         },
       );
@@ -274,6 +281,7 @@ class _AccountCard extends StatelessWidget {
     required this.badge,
     required this.onTap,
     this.avatarAsset,
+    this.icon,
   });
 
   final String name;
@@ -282,6 +290,7 @@ class _AccountCard extends StatelessWidget {
   final String badge;
   final VoidCallback onTap;
   final String? avatarAsset;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -307,7 +316,9 @@ class _AccountCard extends StatelessWidget {
                   ),
                 ),
                 child: ClipOval(
-                  child: avatarAsset == null
+                  child: icon != null
+                      ? Icon(icon, size: 24, color: Colors.white70)
+                      : avatarAsset == null
                       ? Center(child: _AvatarFallback(initial: initial))
                       : Image.asset(
                           avatarAsset!,
@@ -430,7 +441,7 @@ class _NavigationTile extends StatelessWidget {
             if (selected) {
               Get.back();
             } else {
-              Get.offAllNamed(route);
+              Get.toNamed(route);
             }
           },
           borderRadius: BorderRadius.circular(12),
