@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../routes/app_pages.dart';
 import '../theme/app_theme.dart';
+import '../modules/home/controllers/home_controller.dart';
 
 class AppPageHeader extends StatelessWidget {
   const AppPageHeader({
@@ -33,7 +34,13 @@ class AppPageHeader extends StatelessWidget {
             IconButton(
               tooltip: 'BACK'.tr,
               onPressed: () {
-                if (Get.key.currentState?.canPop() ?? false) {
+                // Categories, wishlist, cart, and profile are also rendered
+                // as tabs inside HomeView. In that case there is no route to
+                // pop; the back action should return to the home tab.
+                if (Get.currentRoute == Routes.home &&
+                    Get.isRegistered<HomeController>()) {
+                  Get.find<HomeController>().onBottomNavTapped(0);
+                } else if (Get.key.currentState?.canPop() ?? false) {
                   Get.back();
                 } else {
                   Get.offAllNamed(Routes.home);
