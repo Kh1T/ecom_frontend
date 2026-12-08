@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 
 import '../routes/app_pages.dart';
 import '../theme/app_theme.dart';
-import '../modules/home/controllers/home_controller.dart';
 
 class AppPageHeader extends StatelessWidget {
   const AppPageHeader({
@@ -11,6 +10,8 @@ class AppPageHeader extends StatelessWidget {
     this.subtitle,
     this.showBack = true,
     this.trailing,
+    this.onBack,
+    this.centerTitle = false,
     super.key,
   });
 
@@ -18,9 +19,47 @@ class AppPageHeader extends StatelessWidget {
   final String? subtitle;
   final bool showBack;
   final Widget? trailing;
+  final VoidCallback? onBack;
+  final bool centerTitle;
 
   @override
   Widget build(BuildContext context) {
+    final backButton = showBack
+        ? IconButton(
+            tooltip: 'BACK'.tr,
+            onPressed:
+                onBack ??
+                () {
+                  if (Get.key.currentState?.canPop() ?? false) {
+                    Get.back();
+                  } else {
+                    Get.offAllNamed(Routes.home);
+                  }
+                },
+            icon: const Icon(Icons.arrow_back_rounded),
+          )
+        : const SizedBox(width: AppSpacing.xs);
+    final titleContent = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: centerTitle
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          textAlign: centerTitle ? TextAlign.center : TextAlign.start,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        if (subtitle != null) ...[
+          const SizedBox(height: 2),
+          Text(
+            subtitle!,
+            textAlign: centerTitle ? TextAlign.center : TextAlign.start,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+      ],
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.sm,
@@ -28,43 +67,26 @@ class AppPageHeader extends StatelessWidget {
         AppSpacing.md,
         AppSpacing.sm,
       ),
-      child: Row(
-        children: [
-          if (showBack)
-            IconButton(
-              tooltip: 'BACK'.tr,
-              onPressed: () {
-                // Categories, wishlist, cart, and profile are also rendered
-                // as tabs inside HomeView. In that case there is no route to
-                // pop; the back action should return to the home tab.
-                if (Get.currentRoute == Routes.home &&
-                    Get.isRegistered<HomeController>()) {
-                  Get.find<HomeController>().onBottomNavTapped(0);
-                } else if (Get.key.currentState?.canPop() ?? false) {
-                  Get.back();
-                } else {
-                  Get.offAllNamed(Routes.home);
-                }
-              },
-              icon: const Icon(Icons.arrow_back_rounded),
-            )
-          else
-            const SizedBox(width: AppSpacing.xs),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: Theme.of(context).textTheme.headlineSmall),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 2),
-                  Text(subtitle!, style: Theme.of(context).textTheme.bodySmall),
+      child: centerTitle
+          ? SizedBox(
+              height: 56,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Align(alignment: Alignment.centerLeft, child: backButton),
+                  Align(alignment: Alignment.center, child: titleContent),
+                  if (trailing != null)
+                    Align(alignment: Alignment.centerRight, child: trailing),
                 ],
+              ),
+            )
+          : Row(
+              children: [
+                backButton,
+                Expanded(child: titleContent),
+                ?trailing,
               ],
             ),
-          ),
-          ?trailing,
-        ],
-      ),
     );
   }
 }

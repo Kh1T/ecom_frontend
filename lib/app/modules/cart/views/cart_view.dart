@@ -5,6 +5,7 @@ import '../../../routes/app_pages.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/app_ui.dart';
 import '../controllers/cart_controller.dart';
+import '../../home/controllers/home_controller.dart';
 
 class CartView extends GetView<CartController> {
   const CartView({super.key});
@@ -16,7 +17,12 @@ class CartView extends GetView<CartController> {
       body: SafeArea(
         child: Column(
           children: [
-            AppPageHeader(title: 'YOUR_CART'.tr, subtitle: 'REVIEW_CART'.tr),
+            AppPageHeader(
+              title: 'YOUR_CART'.tr,
+              // subtitle: 'REVIEW_CART'.tr,
+              onBack: _goBackToHome,
+              centerTitle: true,
+            ),
 
             // Cart items or empty state
             Expanded(
@@ -115,6 +121,14 @@ class CartView extends GetView<CartController> {
         ),
       ),
     );
+  }
+
+  void _goBackToHome() {
+    if (Get.key.currentState?.canPop() == true) {
+      Get.back();
+    } else if (Get.isRegistered<HomeController>()) {
+      Get.find<HomeController>().onBottomNavTapped(0);
+    }
   }
 
   Widget _buildCartItem(CartItem item) {
