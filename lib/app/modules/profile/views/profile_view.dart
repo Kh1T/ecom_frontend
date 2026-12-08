@@ -4,14 +4,16 @@ import 'package:get/get.dart';
 import '../../../data/services/user_service.dart';
 import '../../../routes/app_pages.dart';
 import '../../../theme/app_theme.dart';
-import '../../../widgets/app_ui.dart';
+import '../../dashboard/controllers/language_controller.dart';
+import '../../home/controllers/home_controller.dart';
+import 'account_details_view.dart';
 
 class ProfileView extends StatelessWidget {
   const ProfileView({super.key});
 
-  static const Color _muted = AppColors.textSecondary;
-  static const Color _border = AppColors.border;
-  static const Color _fieldBg = AppColors.surfaceMuted;
+  static const _muted = Color(0xFFA1A1A1);
+  static const _line = Color(0xFFE1E1E1);
+  static const _iconLine = Color(0xFFE0E0E0);
 
   UserService? get _userService =>
       Get.isRegistered<UserService>() ? Get.find<UserService>() : null;
@@ -19,323 +21,311 @@ class ProfileView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final userService = _userService;
-
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Colors.white,
       body: SafeArea(
-        child: Column(
-          children: [
-            AppPageHeader(
-              title: 'PROFILE'.tr,
-              subtitle: 'ACCOUNT_PREFERENCES'.tr,
-              showBack: false,
-            ),
-            Expanded(
-              child: ListView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                children: [
-                  if (userService != null)
-                    Obx(() => _buildProfileHeader(userService))
-                  else
-                    _buildProfileHeader(null),
-                  const SizedBox(height: 24),
-                  _buildMenu(),
-                  const SizedBox(height: 24),
-                  if (userService == null || !userService.isLoggedIn)
-                    _buildSignInButton()
-                  else
-                    _buildLogoutButton(userService),
-                ],
+        child: Obx(() {
+          final user = userService?.currentUser.value;
+          final isLoggedIn = userService?.isLoggedIn == true && user != null;
+          return Column(
+            children: [
+              _buildHeader(),
+              Expanded(
+                child: ListView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(32, 22, 32, 24),
+                  children: [
+                    const _SectionTitle('General'),
+                    const SizedBox(height: 20),
+                    _AccountTile(
+                      icon: Icons.person_outline_rounded,
+                      title: 'Account Details',
+                      subtitle: isLoggedIn
+                          ? user.email
+                          : 'Sign in to manage your account',
+                      onTap: isLoggedIn
+                          ? () => Get.to(() => AccountDetailsView(user: user))
+                          : () => Get.toNamed(Routes.authentication),
+                    ),
+                    _divider(),
+                    _AccountTile(
+                      icon: Icons.credit_card_outlined,
+                      title: 'Payment Method',
+                      subtitle: 'Add your credit or debit card',
+                      onTap: () => _comingSoon('Payment Method'),
+                    ),
+                    _divider(),
+                    _AccountTile(
+                      icon: Icons.location_on_outlined,
+                      title: 'Delivery Addresses',
+                      subtitle: 'Edit or add new address',
+                      onTap: () => _comingSoon('Delivery Addresses'),
+                    ),
+                    _divider(),
+                    _AccountTile(
+                      icon: Icons.shield_outlined,
+                      title: 'Security & Password',
+                      subtitle: 'Edit your password',
+                      onTap: () => _comingSoon('Security & Password'),
+                    ),
+                    const SizedBox(height: 26),
+                    const _SectionTitle('Setting'),
+                    const SizedBox(height: 18),
+                    if (isLoggedIn && user.isAdmin) ...[
+                      _AccountTile(
+                        icon: Icons.admin_panel_settings_outlined,
+                        title: 'Store Management',
+                        subtitle: 'Add and manage products',
+                        onTap: () => Get.toNamed(Routes.admin),
+                      ),
+                      _divider(),
+                    ],
+                    _AccountTile(
+                      icon: Icons.notifications_none_rounded,
+                      title: 'Notifications',
+                      subtitle: 'Manage your notifications',
+                      onTap: () => _comingSoon('Notifications'),
+                    ),
+                    _divider(),
+                    _AccountTile(
+                      icon: Icons.language_rounded,
+                      title: 'Language',
+                      subtitle: 'English / ខ្មែរ',
+                      onTap: _showLanguagePicker,
+                    ),
+                    _divider(),
+                    _AccountTile(
+                      icon: Icons.info_outline_rounded,
+                      title: 'Privacy & Policy',
+                      onTap: () => _comingSoon('Privacy & Policy'),
+                    ),
+                    _divider(),
+                    _AccountTile(
+                      icon: Icons.phone_outlined,
+                      title: 'Contact Us',
+                      onTap: () => _comingSoon('Contact Us'),
+                    ),
+                    const SizedBox(height: 34),
+                    if (isLoggedIn)
+                      Center(
+                        child: TextButton(
+                          onPressed: () {
+                            userService?.clear();
+                            Get.offAllNamed(Routes.home);
+                          },
+                          child: const Text(
+                            'Log Out',
+                            style: TextStyle(
+                              color: Color(0xFFED1C24),
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      Center(
+                        child: TextButton(
+                          onPressed: () => Get.toNamed(Routes.authentication),
+                          child: const Text(
+                            'Sign In',
+                            style: TextStyle(
+                              color: AppColors.primary,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        }),
+      ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return SizedBox(
+      height: 82,
+      child: Row(
+        children: [
+          const SizedBox(width: 32),
+          IconButton(
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            icon: const Icon(Icons.arrow_back, size: 32, color: Colors.black),
+            onPressed: _goBack,
+          ),
+          const Expanded(
+            child: Center(
+              child: Text(
+                'My Account',
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.8,
+                ),
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildProfileHeader(UserService? userService) {
-    final user = userService?.currentUser.value;
-    final isLoggedIn = userService != null && user != null;
-    final name = isLoggedIn
-        ? (user.fullName.isNotEmpty ? user.fullName : user.email)
-        : 'GUEST_USER'.tr;
-    final subtitle = isLoggedIn ? user.email : 'SIGN_IN_ACCOUNT'.tr;
-
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.large),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        children: [
-          ClipOval(
-            child: isLoggedIn
-                ? Image.asset(
-                    'assets/images/avatar.png',
-                    width: 88,
-                    height: 88,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      width: 88,
-                      height: 88,
-                      color: _fieldBg,
-                      child: const Icon(
-                        Icons.person,
-                        size: 44,
-                        color: Colors.black38,
-                      ),
-                    ),
-                  )
-                : Container(
-                    width: 88,
-                    height: 88,
-                    color: _fieldBg,
-                    child: const Icon(
-                      Icons.person_outline_rounded,
-                      size: 44,
-                      color: Colors.black38,
-                    ),
-                  ),
           ),
-          const SizedBox(height: 14),
-          Text(
-            name,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-              letterSpacing: -0.3,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 14, color: _muted),
-          ),
+          const SizedBox(width: 64),
         ],
       ),
     );
   }
 
-  Widget _buildMenu() {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _border),
-      ),
-      child: Column(
-        children: [
-          _MenuTile(
-            icon: Icons.receipt_long_outlined,
-            title: 'MY_ORDERS'.tr,
-            onTap: () => _notImplemented('MY_ORDERS'.tr),
-          ),
-          const _MenuDivider(),
-          _MenuTile(
-            icon: Icons.favorite_border_rounded,
-            title: 'WISHLIST'.tr,
-            onTap: () => Get.toNamed(Routes.wishlist),
-          ),
-          const _MenuDivider(),
-          _MenuTile(
-            icon: Icons.location_on_outlined,
-            title: 'DELIVERY_ADDRESS'.tr,
-            onTap: () => _notImplemented('DELIVERY_ADDRESS'.tr),
-          ),
-          const _MenuDivider(),
-          _MenuTile(
-            icon: Icons.credit_card_outlined,
-            title: 'PAYMENT_METHODS'.tr,
-            onTap: () => _notImplemented('PAYMENT_METHODS'.tr),
-          ),
-          const _MenuDivider(),
-          _MenuTile(
-            icon: Icons.settings_outlined,
-            title: 'SETTINGS'.tr,
-            onTap: () => _notImplemented('SETTINGS'.tr),
-          ),
-          const _MenuDivider(),
-          _MenuTile(
-            icon: Icons.help_outline_rounded,
-            title: 'HELP_SUPPORT'.tr,
-            onTap: () => _notImplemented('HELP_SUPPORT'.tr),
-          ),
-          const _MenuDivider(),
-          _MenuTile(
-            icon: Icons.language_rounded,
-            title: 'LANGUAGE'.tr,
-            onTap: _showLanguagePicker,
-          ),
-        ],
-      ),
-    );
+  void _goBack() {
+    if (Get.key.currentState?.canPop() == true) {
+      Get.back();
+    } else if (Get.isRegistered<HomeController>()) {
+      Get.find<HomeController>().onBottomNavTapped(0);
+    }
   }
 
-  Widget _buildSignInButton() {
-    return SizedBox(
-      width: double.infinity,
-      height: 54,
-      child: ElevatedButton(
-        onPressed: () => Get.toNamed(Routes.authentication),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-        ),
-        child: Text(
-          'SIGN_IN'.tr,
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLogoutButton(UserService userService) {
-    return SizedBox(
-      width: double.infinity,
-      height: 54,
-      child: OutlinedButton.icon(
-        onPressed: () {
-          userService.clear();
-          Get.offAllNamed(Routes.home);
-        },
-        icon: const Icon(Icons.logout, size: 20, color: Colors.red),
-        label: Text(
-          'LOG_OUT'.tr,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: Colors.red,
-          ),
-        ),
-        style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: _border),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _notImplemented(String label) {
-    Get.snackbar(
-      label,
-      'COMING_SOON'.tr,
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: Colors.black87,
-      colorText: Colors.white,
-      duration: const Duration(seconds: 2),
-      margin: const EdgeInsets.all(16),
-      borderRadius: 8,
-    );
-  }
+  Widget _divider() => const Divider(height: 1, thickness: 1, color: _line);
 
   void _showLanguagePicker() {
     Get.bottomSheet(
       SafeArea(
         child: Container(
           decoration: const BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
-          child: Wrap(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              ListTile(title: Text('SELECT_LANGUAGE'.tr)),
-              ListTile(
-                title: Text('ENGLISH'.tr),
-                onTap: () {
-                  Get.updateLocale(const Locale('en', 'US'));
-                  Get.back();
-                },
+              const SizedBox(height: 10),
+              const Text(
+                'Language',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
               ),
               ListTile(
-                title: Text('KHMER'.tr),
-                onTap: () {
-                  Get.updateLocale(const Locale('km', 'KH'));
-                  Get.back();
-                },
+                title: const Text('English'),
+                onTap: () => _changeLanguage('en_US'),
               ),
+              ListTile(
+                title: const Text('ខ្មែរ'),
+                onTap: () => _changeLanguage('km_KH'),
+              ),
+              const SizedBox(height: 8),
             ],
           ),
         ),
       ),
     );
   }
+
+  void _changeLanguage(String language) {
+    if (Get.isRegistered<LanguageController>()) {
+      Get.find<LanguageController>().changeLanguage(language);
+    } else {
+      Get.updateLocale(
+        Locale(language.split('_').first, language.split('_').last),
+      );
+    }
+    Get.back();
+  }
+
+  void _comingSoon(String feature) {
+    Get.snackbar(
+      feature,
+      'This feature is coming soon.',
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: Colors.black87,
+      colorText: Colors.white,
+      margin: const EdgeInsets.all(16),
+      borderRadius: 8,
+    );
+  }
 }
 
-class _MenuTile extends StatelessWidget {
-  const _MenuTile({
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      title,
+      style: const TextStyle(
+        color: Colors.black,
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.5,
+      ),
+    );
+  }
+}
+
+class _AccountTile extends StatelessWidget {
+  const _AccountTile({
     required this.icon,
     required this.title,
+    this.subtitle,
     required this.onTap,
   });
 
   final IconData icon;
   final String title;
+  final String? subtitle;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: SizedBox(
+        height: subtitle == null ? 68 : 78,
         child: Row(
           children: [
             Container(
-              width: 40,
-              height: 40,
+              width: 56,
+              height: 56,
               decoration: BoxDecoration(
-                color: AppColors.surfaceMuted,
-                borderRadius: BorderRadius.circular(12),
+                shape: BoxShape.circle,
+                border: Border.all(color: ProfileView._iconLine, width: 2),
               ),
-              child: Icon(icon, size: 20, color: Colors.black87),
+              child: Icon(icon, color: const Color(0xFF555555), size: 25),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 16),
             Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black,
-                ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: ProfileView._muted,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
-            const Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 15,
-              color: ProfileView._muted,
-            ),
+            const Icon(Icons.chevron_right, color: Colors.black, size: 24),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _MenuDivider extends StatelessWidget {
-  const _MenuDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Divider(
-      height: 1,
-      thickness: 1,
-      indent: 70,
-      color: Color(0xFFF1F1F3),
     );
   }
 }
