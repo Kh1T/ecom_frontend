@@ -15,7 +15,11 @@ class AdminMiddleware extends GetMiddleware {
     final userService = Get.find<UserService>();
     final user = userService.currentUser.value;
 
-    if (!userService.isLoggedIn || user == null || !user.isAdmin) {
+    if (!userService.isLoggedIn) {
+      return const RouteSettings(name: Routes.authentication);
+    }
+
+    if (user == null || !user.isAdmin) {
       return const RouteSettings(name: Routes.home);
     }
 

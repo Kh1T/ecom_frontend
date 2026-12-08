@@ -221,42 +221,22 @@ class AuthenticationView extends GetView<AuthenticationController> {
 
                 const SizedBox(height: 20),
 
-                // Quick Demo Account Pill
-                Center(
-                  child: InkWell(
-                    onTap: controller.fillDummyUser,
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceMuted,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: AppColors.border, width: 1),
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.key_outlined,
-                            size: 14,
-                            color: Color(0xFF6B7280),
-                          ),
-                          SizedBox(width: 6),
-                          Text(
-                            'Quick fill: testuser@gmail.com',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: Color(0xFF4B5563),
-                            ),
-                          ),
-                        ],
-                      ),
+                // Demo account shortcuts
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _buildDemoAccountPill(
+                      label: 'Customer demo',
+                      onTap: controller.fillDummyUser,
                     ),
-                  ),
+                    _buildDemoAccountPill(
+                      label: 'Admin demo',
+                      onTap: controller.fillDummyAdmin,
+                      icon: Icons.admin_panel_settings_outlined,
+                    ),
+                  ],
                 ),
 
                 const SizedBox(height: 24),
@@ -353,6 +333,40 @@ class AuthenticationView extends GetView<AuthenticationController> {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.medium),
           borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDemoAccountPill({
+    required String label,
+    required VoidCallback onTap,
+    IconData icon = Icons.key_outlined,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceMuted,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: const Color(0xFF6B7280)),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF4B5563),
+              ),
+            ),
+          ],
         ),
       ),
     );

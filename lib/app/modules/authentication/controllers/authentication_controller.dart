@@ -13,6 +13,8 @@ import '../../../routes/app_pages.dart';
 class AuthenticationController extends GetxController {
   static const String dummyEmail = 'testuser@gmail.com';
   static const String dummyPassword = '123';
+  static const String adminEmail = 'admin@ecom.local';
+  static const String adminPassword = '123';
 
   final isLoading = false.obs;
   StorageService get _storage => Get.find<StorageService>();
@@ -34,6 +36,11 @@ class AuthenticationController extends GetxController {
     if (isSignUp.value && nameController.text.isEmpty) {
       nameController.text = 'Test User';
     }
+  }
+
+  void fillDummyAdmin() {
+    emailController.text = adminEmail;
+    passwordController.text = adminPassword;
   }
 
   void signInWithFacebook() =>

@@ -58,6 +58,7 @@ class AppPages {
       name: _Paths.products,
       page: () => const ProductsView(),
       binding: ProductsBinding(),
+      middlewares: [AdminMiddleware()],
     ),
     GetPage(
       name: _Paths.search,
