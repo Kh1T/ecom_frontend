@@ -54,61 +54,13 @@ class _SidebarState extends State<Sidebar> {
                 children: [
                   _buildAccount(userService),
                   const SizedBox(height: 24),
-                  const _SectionLabel('Shop'),
+                  _SectionLabel('SHOP'.tr),
                   const SizedBox(height: 8),
-                  const _NavigationTile(
-                    icon: Icons.home_outlined,
-                    selectedIcon: Icons.home_rounded,
-                    title: 'Home',
-                    route: Routes.home,
-                  ),
-                  const _NavigationTile(
-                    icon: Icons.grid_view_outlined,
-                    selectedIcon: Icons.grid_view_rounded,
-                    title: 'Categories',
-                    route: Routes.categories,
-                  ),
-                  const _NavigationTile(
-                    icon: Icons.devices_other_outlined,
-                    selectedIcon: Icons.devices_other_rounded,
-                    title: 'All products',
-                    route: Routes.products,
-                  ),
-                  const _NavigationTile(
+                  _NavigationTile(
                     icon: Icons.search_rounded,
                     selectedIcon: Icons.manage_search_rounded,
-                    title: 'Search',
+                    title: 'SEARCH'.tr,
                     route: Routes.search,
-                  ),
-                  const SizedBox(height: 18),
-                  const _SectionLabel('My account'),
-                  const SizedBox(height: 8),
-                  const _NavigationTile(
-                    icon: Icons.favorite_border_rounded,
-                    selectedIcon: Icons.favorite_rounded,
-                    title: 'Wishlist',
-                    route: Routes.wishlist,
-                  ),
-                  const _NavigationTile(
-                    icon: Icons.shopping_bag_outlined,
-                    selectedIcon: Icons.shopping_bag_rounded,
-                    title: 'Shopping bag',
-                    route: Routes.cart,
-                  ),
-                  const _NavigationTile(
-                    icon: Icons.person_outline_rounded,
-                    selectedIcon: Icons.person_rounded,
-                    title: 'Profile',
-                    route: Routes.profile,
-                  ),
-                  const SizedBox(height: 18),
-                  const _SectionLabel('Workspace'),
-                  const SizedBox(height: 8),
-                  const _NavigationTile(
-                    icon: Icons.space_dashboard_outlined,
-                    selectedIcon: Icons.space_dashboard_rounded,
-                    title: 'Dashboard',
-                    route: Routes.dashboard,
                   ),
                   if (userService != null)
                     Obx(() {
@@ -116,11 +68,24 @@ class _SidebarState extends State<Sidebar> {
                       if (user == null || !user.isAdmin) {
                         return const SizedBox.shrink();
                       }
-                      return const _NavigationTile(
-                        icon: Icons.admin_panel_settings_outlined,
-                        selectedIcon: Icons.admin_panel_settings_rounded,
-                        title: 'Store management',
-                        route: Routes.admin,
+                      return Column(
+                        children: [
+                          const SizedBox(height: 18),
+                          _SectionLabel('WORKSPACE'.tr),
+                          const SizedBox(height: 8),
+                          _NavigationTile(
+                            icon: Icons.admin_panel_settings_outlined,
+                            selectedIcon: Icons.admin_panel_settings_rounded,
+                            title: 'STORE_MANAGEMENT'.tr,
+                            route: Routes.admin,
+                          ),
+                          _NavigationTile(
+                            icon: Icons.inventory_2_outlined,
+                            selectedIcon: Icons.inventory_2_rounded,
+                            title: 'Product management',
+                            route: Routes.products,
+                          ),
+                        ],
                       );
                     }),
                 ],

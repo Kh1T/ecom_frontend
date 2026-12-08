@@ -144,6 +144,7 @@ class ProductsView extends GetView<ProductsController> {
                                                 color: Colors.grey.shade700,
                                               ),
                                             ),
+                                            _buildStatusChip(product),
                                           ],
                                         ),
                                         if (product.description != null &&
@@ -210,8 +211,8 @@ class ProductsView extends GetView<ProductsController> {
                                             ),
                                             visualDensity:
                                                 VisualDensity.compact,
-                                            onPressed: () => controller
-                                                .deleteProduct(product.id),
+                                            onPressed: () =>
+                                                _confirmDelete(product),
                                           ),
                                         ],
                                       ),
@@ -247,28 +248,8 @@ class ProductsView extends GetView<ProductsController> {
             height: 64,
             color: AppColors.surfaceMuted,
             child: hasImage
-                ? Image.network(
-                    product.firstImageUrl!,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      color: Colors.grey.shade200,
-                      child: const Icon(Icons.broken_image, color: Colors.grey),
-                    ),
-                    loadingBuilder: (context, child, progress) {
-                      if (progress == null) return child;
-                      return const Center(
-                        child: SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      );
-                    },
-                  )
-                : Container(
-                    color: Colors.grey.shade200,
-                    child: const Icon(Icons.image, color: Colors.grey),
-                  ),
+                ? _buildImage(product.firstImageUrl, fit: BoxFit.cover)
+                : _emptyImage(),
           ),
         ),
         if (product.imageUrls.length > 1)
@@ -292,6 +273,90 @@ class ProductsView extends GetView<ProductsController> {
             ),
           ),
       ],
+    );
+  }
+
+  Widget _buildImage(String? path, {BoxFit fit = BoxFit.contain}) {
+    if (path == null || path.isEmpty) return _emptyImage();
+    final isNetworkImage =
+        path.startsWith('http://') || path.startsWith('https://');
+    if (isNetworkImage) {
+      return Image.network(
+        path,
+        fit: fit,
+        errorBuilder: (_, _, _) => _brokenImage(),
+      );
+    }
+    return Image.asset(
+      path,
+      fit: fit,
+      errorBuilder: (_, _, _) => _brokenImage(),
+    );
+  }
+
+  Widget _emptyImage() {
+    return Container(
+      color: Colors.grey.shade200,
+      child: const Icon(Icons.image, color: Colors.grey),
+    );
+  }
+
+  Widget _brokenImage() {
+    return Container(
+      color: Colors.grey.shade200,
+      child: const Icon(Icons.broken_image, color: Colors.grey),
+    );
+  }
+
+  Widget _buildStatusChip(Product product) {
+    final status = (product.status ?? 'active').toLowerCase();
+    final color = switch (status) {
+      'draft' => Colors.orange,
+      'archived' => Colors.grey,
+      _ => Colors.green,
+    };
+    return PopupMenuButton<String>(
+      tooltip: 'Change status',
+      onSelected: (value) => controller.updateStatus(product.id, value),
+      itemBuilder: (context) => const [
+        PopupMenuItem(value: 'active', child: Text('Active')),
+        PopupMenuItem(value: 'draft', child: Text('Draft')),
+        PopupMenuItem(value: 'archived', child: Text('Archived')),
+      ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Text(
+          status,
+          style: TextStyle(
+            color: color,
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _confirmDelete(Product product) {
+    Get.dialog(
+      AlertDialog(
+        title: const Text('Delete product?'),
+        content: Text('Remove ${product.name} from the catalog?'),
+        actions: [
+          TextButton(onPressed: Get.back, child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () {
+              Get.back();
+              controller.deleteProduct(product.id);
+            },
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -338,16 +403,12 @@ class ProductsView extends GetView<ProductsController> {
                         itemBuilder: (context, i) {
                           return ClipRRect(
                             borderRadius: BorderRadius.circular(8),
-                            child: Image.network(
-                              product.imageUrls[i],
-                              fit: BoxFit.cover,
+                            child: SizedBox(
                               width: 180,
-                              errorBuilder: (context, error, stackTrace) =>
-                                  Container(
-                                    width: 180,
-                                    color: Colors.grey.shade200,
-                                    child: const Icon(Icons.broken_image),
-                                  ),
+                              child: _buildImage(
+                                product.imageUrls[i],
+                                fit: BoxFit.cover,
+                              ),
                             ),
                           );
                         },
@@ -412,6 +473,7 @@ class ProductsView extends GetView<ProductsController> {
 
   void _showProductDialog(BuildContext context, {Product? product}) {
     final isEdit = product != null;
+    final formKey = GlobalKey<FormState>();
     final nameController = TextEditingController(text: product?.name ?? '');
     final categoryController = TextEditingController(
       text: product?.category ?? '',
@@ -434,53 +496,79 @@ class ProductsView extends GetView<ProductsController> {
       title: isEdit ? 'Edit Product' : 'Add Product',
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: nameController,
-                decoration: const InputDecoration(labelText: 'Name'),
-              ),
-              TextField(
-                controller: categoryController,
-                decoration: const InputDecoration(labelText: 'Category'),
-              ),
-              TextField(
-                controller: priceController,
-                decoration: const InputDecoration(labelText: 'Price'),
-                keyboardType: TextInputType.number,
-              ),
-              TextField(
-                controller: stockController,
-                decoration: const InputDecoration(labelText: 'Stock Quantity'),
-                keyboardType: TextInputType.number,
-              ),
-              TextField(
-                controller: skuController,
-                decoration: const InputDecoration(labelText: 'SKU (Optional)'),
-              ),
-              TextField(
-                controller: descriptionController,
-                decoration: const InputDecoration(
-                  labelText: 'Description (Optional)',
+        child: Form(
+          key: formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: nameController,
+                  decoration: const InputDecoration(labelText: 'Name'),
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? 'Name is required'
+                      : null,
                 ),
-                maxLines: 2,
-              ),
-              TextField(
-                controller: imageUrlsController,
-                decoration: const InputDecoration(
-                  labelText: 'Image URLs (comma-separated)',
-                  hintText: 'https://..., https://...',
+                TextFormField(
+                  controller: categoryController,
+                  decoration: const InputDecoration(labelText: 'Category'),
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? 'Category is required'
+                      : null,
                 ),
-              ),
-            ],
+                TextFormField(
+                  controller: priceController,
+                  decoration: const InputDecoration(labelText: 'Price'),
+                  keyboardType: TextInputType.number,
+                  validator: (value) {
+                    final price = double.tryParse(value?.trim() ?? '');
+                    return price == null || price < 0
+                        ? 'Enter a valid non-negative price'
+                        : null;
+                  },
+                ),
+                TextFormField(
+                  controller: stockController,
+                  decoration: const InputDecoration(
+                    labelText: 'Stock Quantity',
+                  ),
+                  keyboardType: TextInputType.number,
+                  validator: (value) {
+                    final stock = int.tryParse(value?.trim() ?? '');
+                    return stock == null || stock < 0
+                        ? 'Enter a valid non-negative quantity'
+                        : null;
+                  },
+                ),
+                TextFormField(
+                  controller: skuController,
+                  decoration: const InputDecoration(
+                    labelText: 'SKU (Optional)',
+                  ),
+                ),
+                TextFormField(
+                  controller: descriptionController,
+                  decoration: const InputDecoration(
+                    labelText: 'Description (Optional)',
+                  ),
+                  maxLines: 2,
+                ),
+                TextFormField(
+                  controller: imageUrlsController,
+                  decoration: const InputDecoration(
+                    labelText: 'Image URLs (comma-separated)',
+                    hintText: 'https://..., https://...',
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
       textConfirm: isEdit ? 'Update' : 'Create',
       textCancel: 'Cancel',
       onConfirm: () {
+        if (!(formKey.currentState?.validate() ?? false)) return;
         final parsedImages = imageUrlsController.text
             .split(',')
             .map((url) => url.trim())
@@ -490,9 +578,9 @@ class ProductsView extends GetView<ProductsController> {
         final data = {
           'name': nameController.text,
           'category': categoryController.text,
-          'price': double.tryParse(priceController.text) ?? 0,
-          'stockQuantity': int.tryParse(stockController.text) ?? 0,
-          'stock': int.tryParse(stockController.text) ?? 0,
+          'price': double.parse(priceController.text.trim()),
+          'stockQuantity': int.parse(stockController.text.trim()),
+          'stock': int.parse(stockController.text.trim()),
           if (skuController.text.isNotEmpty) 'sku': skuController.text,
           if (descriptionController.text.isNotEmpty)
             'description': descriptionController.text,
