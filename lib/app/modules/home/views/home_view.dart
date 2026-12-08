@@ -3,11 +3,13 @@ import 'package:get/get.dart';
 
 import '../../../data/services/user_service.dart';
 import '../../../data/services/wishlist_service.dart';
+import '../../../routes/app_pages.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/sidebar/sidebar.dart';
 import '../../cart/views/cart_view.dart';
 import '../../categories/views/categories_view.dart';
 import '../../products/controllers/products_controller.dart';
+import '../../products/views/product_details_view.dart';
 import '../../profile/views/profile_view.dart';
 import '../../wishlist/views/wishlist_view.dart';
 import '../controllers/home_controller.dart';
@@ -37,20 +39,25 @@ class HomeView extends GetView<HomeController> {
       ),
       // This shell owns the navigation so it stays visible while tab content
       // scrolls and while switching between main sections.
-      bottomNavigationBar: _buildBottomNav(context),
+      bottomNavigationBar: Obx(
+        () => controller.bottomNavIndex.value == 0
+            ? _buildBottomNav(context)
+            : const SizedBox.shrink(),
+      ),
     );
   }
 
   Widget _buildHomeTab(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Colors.white,
       drawer: const Sidebar(),
       appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(56),
+        preferredSize: const Size.fromHeight(52),
         child: SafeArea(
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            height: 56,
+            color: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            height: 52,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -58,17 +65,15 @@ class HomeView extends GetView<HomeController> {
                   builder: (context) => IconButton(
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
-                    icon: const Icon(
-                      Icons.menu_rounded,
-                      color: AppColors.textPrimary,
-                      size: 26,
-                    ),
+                    icon: const Icon(Icons.menu, color: Colors.black, size: 24),
                     onPressed: () => Scaffold.of(context).openDrawer(),
                   ),
                 ),
                 Image.asset(
                   'assets/images/logo.png',
-                  height: 20,
+                  width: 64,
+                  height: 24,
+                  fit: BoxFit.contain,
                   errorBuilder: (context, error, stackTrace) => Text(
                     'APP_NAME'.tr.toUpperCase(),
                     style: TextStyle(
@@ -89,33 +94,33 @@ class HomeView extends GetView<HomeController> {
                         userService.isLoggedIn &&
                         userService.currentUser.value != null;
                     return GestureDetector(
-                      onTap: () => Scaffold.of(context).openDrawer(),
+                      onTap: () => Get.toNamed(Routes.profile),
                       child: isLoggedIn
                           ? ClipOval(
                               child: Image.asset(
                                 'assets/images/avatar.png',
-                                width: 34,
-                                height: 34,
+                                width: 30,
+                                height: 30,
                                 fit: BoxFit.cover,
                                 errorBuilder: (context, error, stackTrace) =>
                                     const CircleAvatar(
-                                      radius: 17,
-                                      backgroundColor: Colors.black12,
+                                      radius: 15,
+                                      backgroundColor: Color(0xFFE5E5E5),
                                       child: Icon(
                                         Icons.person,
-                                        size: 20,
-                                        color: Colors.black87,
+                                        size: 18,
+                                        color: Colors.black,
                                       ),
                                     ),
                               ),
                             )
                           : const CircleAvatar(
-                              radius: 17,
-                              backgroundColor: Colors.black12,
+                              radius: 15,
+                              backgroundColor: Color(0xFFE5E5E5),
                               child: Icon(
                                 Icons.person_outline_rounded,
-                                size: 20,
-                                color: Colors.black87,
+                                size: 18,
+                                color: Colors.black,
                               ),
                             ),
                     );
@@ -135,12 +140,12 @@ class HomeView extends GetView<HomeController> {
             final categories = controller.categories;
             final selected = controller.selectedCategory;
             return SizedBox(
-              height: 38,
+              height: 72,
               child: ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.fromLTRB(24, 16, 0, 18),
                 scrollDirection: Axis.horizontal,
                 itemCount: categories.length,
-                separatorBuilder: (context, index) => const SizedBox(width: 12),
+                separatorBuilder: (context, index) => const SizedBox(width: 16),
                 itemBuilder: (context, index) {
                   final cat = categories[index];
                   final isSelected =
@@ -149,18 +154,17 @@ class HomeView extends GetView<HomeController> {
                   return GestureDetector(
                     onTap: () => controller.selectCategory(cat),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 22,
-                        vertical: 8,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? AppColors.primary
-                            : AppColors.surface,
-                        border: isSelected
-                            ? null
-                            : Border.all(color: AppColors.border),
-                        borderRadius: BorderRadius.circular(AppRadii.small),
+                            ? const Color(0xFFFA6F1C)
+                            : Colors.white,
+                        border: Border.all(
+                          color: isSelected
+                              ? const Color(0xFFFA6F1C)
+                              : const Color(0xFFD7D7D7),
+                        ),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                       alignment: Alignment.center,
                       child: Text(
@@ -168,11 +172,9 @@ class HomeView extends GetView<HomeController> {
                         style: TextStyle(
                           color: isSelected
                               ? Colors.white
-                              : AppColors.textSecondary,
-                          fontWeight: isSelected
-                              ? FontWeight.bold
-                              : FontWeight.w500,
-                          fontSize: 14,
+                              : const Color(0xFFA0A0A0),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
                         ),
                       ),
                     ),
@@ -182,12 +184,12 @@ class HomeView extends GetView<HomeController> {
             );
           }),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 4),
 
           // Product Grid
           Expanded(
             child: Obx(() {
-              final products = controller.filteredProducts;
+              final products = _orderedProducts(controller.filteredProducts);
               if (products.isEmpty) {
                 return Center(
                   child: Text(
@@ -200,12 +202,12 @@ class HomeView extends GetView<HomeController> {
               return GridView.builder(
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+                padding: const EdgeInsets.fromLTRB(14, 0, 18, 0),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
-                  crossAxisSpacing: 12,
+                  crossAxisSpacing: 19,
                   mainAxisSpacing: 16,
-                  childAspectRatio: 0.62,
+                  mainAxisExtent: 228,
                 ),
                 itemCount: products.length,
                 itemBuilder: (context, index) {
@@ -226,39 +228,24 @@ class HomeView extends GetView<HomeController> {
       final hasQuery = controller.searchQuery.value.trim().isNotEmpty;
 
       return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+        padding: const EdgeInsets.fromLTRB(16, 19, 16, 16),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          height: 56,
+          height: 52,
           decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: isFocused ? AppColors.textSecondary : AppColors.border,
-              width: isFocused ? 1.2 : 1,
+              color: isFocused ? Colors.black : const Color(0xFFBFBFBF),
             ),
           ),
           child: Row(
             children: [
-              Container(
-                width: 42,
-                height: 42,
-                margin: const EdgeInsets.only(left: 6),
-                decoration: BoxDecoration(
-                  color: isFocused
-                      ? AppColors.surfaceMuted
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  Icons.search_rounded,
-                  size: 21,
-                  color: isFocused
-                      ? AppColors.textPrimary
-                      : AppColors.textSecondary,
-                ),
+              const Padding(
+                padding: EdgeInsets.only(left: 15),
+                child: Icon(Icons.search, size: 20, color: Colors.black),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(
                 child: TextField(
                   controller: controller.searchController,
@@ -271,53 +258,27 @@ class HomeView extends GetView<HomeController> {
                   textInputAction: TextInputAction.search,
                   keyboardType: TextInputType.text,
                   autocorrect: false,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: const TextStyle(color: Colors.black, fontSize: 14),
                   decoration: InputDecoration(
-                    hintText: 'SEARCH_PRODUCTS'.tr,
-                    hintStyle: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w400,
+                    hintText: 'Search',
+                    hintStyle: const TextStyle(
+                      color: Colors.black,
+                      fontSize: 14,
                     ),
                     filled: false,
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(vertical: 17),
+                    contentPadding: EdgeInsets.zero,
                   ),
                 ),
               ),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 150),
-                child: hasQuery
-                    ? IconButton(
-                        key: const ValueKey('clear-search'),
-                        tooltip: 'CLEAR_SEARCH'.tr,
-                        onPressed: controller.clearSearch,
-                        icon: Container(
-                          width: 26,
-                          height: 26,
-                          decoration: const BoxDecoration(
-                            color: AppColors.surfaceMuted,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.close_rounded,
-                            size: 16,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      )
-                    : const SizedBox(
-                        key: ValueKey('search-spacing'),
-                        width: 10,
-                      ),
-              ),
-              const SizedBox(width: 4),
+              if (hasQuery)
+                IconButton(
+                  tooltip: 'CLEAR_SEARCH'.tr,
+                  onPressed: controller.clearSearch,
+                  icon: const Icon(Icons.close, size: 18),
+                ),
             ],
           ),
         ),
@@ -325,84 +286,88 @@ class HomeView extends GetView<HomeController> {
     });
   }
 
+  List<Product> _orderedProducts(List<Product> products) {
+    const preferred = <String>[
+      'Phone ( 4a )',
+      'Phone ( 4b )',
+      'Phone ( 4a ) Pro',
+      'Phone ( 3a ) Lite',
+    ];
+    final ordered = <Product>[];
+    for (final name in preferred) {
+      ordered.addAll(products.where((product) => product.name == name));
+    }
+    ordered.addAll(
+      products.where((product) => !preferred.contains(product.name)),
+    );
+    return ordered;
+  }
+
   Widget _buildProductCard(BuildContext context, Product product) {
     return Stack(
       clipBehavior: Clip.none,
-      alignment: Alignment.center,
       children: [
         // Main Product Card
         GestureDetector(
           onTap: () => _showProductDetails(context, product),
           child: Container(
+            margin: const EdgeInsets.only(bottom: 20),
             decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadii.medium),
-              border: Border.all(color: AppColors.border),
+              color: Colors.white,
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x19201B56),
+                  blurRadius: 30,
+                  offset: Offset(0, 4),
+                ),
+              ],
             ),
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
+            child: Stack(
               children: [
-                // Heart / Favorite Icon
-                Align(
-                  alignment: Alignment.topRight,
+                Positioned(
+                  top: 28,
+                  left: 33,
+                  width: 96,
+                  height: 96,
+                  child: _buildProductImage(
+                    product.firstImageUrl,
+                    product.name,
+                  ),
+                ),
+                Positioned(
+                  top: 12,
+                  right: 20,
                   child: _buildFavoriteButton(product),
                 ),
-
-                const SizedBox(height: 2),
-
-                // Product Image
-                Expanded(
-                  child: Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceMuted,
-                      borderRadius: BorderRadius.circular(AppRadii.small),
-                    ),
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: _buildProductImage(
-                          product.firstImageUrl,
-                          product.name,
+                Positioned(
+                  top: 130,
+                  left: 0,
+                  right: 0,
+                  child: Column(
+                    children: [
+                      Text(
+                        product.name,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          height: 1.5,
+                          color: Colors.black,
                         ),
                       ),
-                    ),
+                      Text(
+                        product.price % 1 == 0
+                            ? '\$${product.price.toInt()}'
+                            : '\$${product.price.toStringAsFixed(2)}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          height: 1.5,
+                          color: Colors.black,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-
-                const SizedBox(height: 10),
-
-                // Product Name
-                Text(
-                  product.name,
-                  textAlign: TextAlign.left,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.textPrimary,
-                    letterSpacing: 0.1,
-                  ),
-                ),
-
-                const SizedBox(height: 4),
-
-                // Price (Underlined)
-                Text(
-                  product.price % 1 == 0
-                      ? '\$${product.price.toInt()}'
-                      : '\$${product.price.toStringAsFixed(2)}',
-                  textAlign: TextAlign.left,
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-
-                const SizedBox(height: 6),
               ],
             ),
           ),
@@ -410,16 +375,17 @@ class HomeView extends GetView<HomeController> {
 
         // Overlapping Black Squircle Bag Button
         Positioned(
-          right: 10,
-          bottom: 10,
+          left: 61,
+          bottom: 0,
           child: GestureDetector(
             onTap: () => controller.addToCart(product),
             child: Container(
-              width: 38,
-              height: 38,
+              width: 40,
+              height: 40,
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(AppRadii.small),
+                color: Colors.black,
+                borderRadius: BorderRadius.circular(8),
               ),
               child: const Icon(
                 Icons.shopping_bag_outlined,
@@ -439,13 +405,10 @@ class HomeView extends GetView<HomeController> {
       return GestureDetector(
         onTap: () => controller.toggleFavorite(product.id),
         behavior: HitTestBehavior.opaque,
-        child: Padding(
-          padding: const EdgeInsets.all(2),
-          child: Icon(
-            isFavorite ? Icons.favorite : Icons.favorite_border_rounded,
-            color: isFavorite ? AppColors.danger : AppColors.textPrimary,
-            size: 20,
-          ),
+        child: Icon(
+          isFavorite ? Icons.favorite : Icons.favorite_border,
+          color: Colors.black,
+          size: 20,
         ),
       );
     }
@@ -541,24 +504,19 @@ class HomeView extends GetView<HomeController> {
     return Obx(() {
       final active = controller.bottomNavIndex.value;
       return Container(
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          border: Border(top: BorderSide(color: AppColors.border)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _navItem(0, Icons.home_outlined, active == 0),
-                _navItem(1, Icons.grid_view_rounded, active == 1),
-                _navItem(2, Icons.favorite_border_rounded, active == 2),
-                _navItem(3, Icons.shopping_bag_outlined, active == 3),
-                _navItem(4, Icons.person_outline_rounded, active == 4),
-              ],
-            ),
+        color: Colors.white,
+        height: 109,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 33, 16, 32),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _navItem(0, Icons.home_outlined, active == 0),
+              _navItem(1, Icons.grid_view_rounded, active == 1),
+              _navItem(2, Icons.favorite_border, active == 2),
+              _navItem(3, Icons.shopping_bag_outlined, active == 3),
+              _navItem(4, Icons.person_outline, active == 4),
+            ],
           ),
         ),
       );
@@ -569,133 +527,26 @@ class HomeView extends GetView<HomeController> {
     return GestureDetector(
       onTap: () => controller.onBottomNavTapped(index),
       behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        width: 48,
-        height: 48,
-        child: Center(
-          child: isActive
-              ? Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(icon, color: Colors.white, size: 24),
-                )
-              : Icon(icon, color: AppColors.textSecondary, size: 24),
+      child: Container(
+        width: isActive ? 44 : 24,
+        height: isActive ? 44 : 24,
+        padding: isActive ? const EdgeInsets.all(10) : EdgeInsets.zero,
+        decoration: isActive
+            ? BoxDecoration(
+                color: Colors.black,
+                borderRadius: BorderRadius.circular(8),
+              )
+            : null,
+        child: Icon(
+          icon,
+          color: isActive ? Colors.white : Colors.black,
+          size: 24,
         ),
       ),
     );
   }
 
   void _showProductDetails(BuildContext context, Product product) {
-    Get.dialog(
-      Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          product.name,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () => Get.back(),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Center(
-                    child: SizedBox(
-                      height: 180,
-                      child: _buildProductImage(
-                        product.firstImageUrl,
-                        product.name,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        product.price % 1 == 0
-                            ? '\$${product.price.toInt()}'
-                            : '\$${product.price.toStringAsFixed(2)}',
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
-                          decoration: TextDecoration.underline,
-                        ),
-                      ),
-                      Text(
-                        'Stock: ${product.stockQuantity}',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Category: ${product.category}',
-                    style: const TextStyle(fontWeight: FontWeight.w500),
-                  ),
-                  if (product.description != null &&
-                      product.description!.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      product.description!,
-                      style: const TextStyle(
-                        color: Colors.black87,
-                        height: 1.4,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 20),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.black,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      onPressed: () {
-                        Get.back();
-                        controller.addToCart(product);
-                      },
-                      icon: const Icon(Icons.shopping_bag_outlined, size: 18),
-                      label: Text('ADD_TO_CART'.tr),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
+    Get.to(() => ProductDetailsView(product: product));
   }
 }
