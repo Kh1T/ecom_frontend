@@ -2,375 +2,294 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../theme/app_theme.dart';
-import '../../../widgets/app_ui.dart';
+import '../../home/controllers/home_controller.dart';
+import '../../products/controllers/products_controller.dart';
+import '../../products/views/product_details_view.dart';
 import '../controllers/categories_controller.dart';
 
 class CategoriesView extends GetView<CategoriesController> {
   const CategoriesView({super.key});
 
-  static const _categoryTones = [
-    Color(0xFFEFF6FF),
-    Color(0xFFF5F3FF),
-    Color(0xFFFFF7ED),
-    Color(0xFFECFDF5),
-    Color(0xFFFDF2F8),
-    Color(0xFFF0FDFA),
-  ];
+  static const _background = Color(0xFFF7F7F7);
+  static const _divider = Color(0xFFE1E1E1);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: _background,
       body: SafeArea(
-        child: Column(
-          children: [
-            AppPageHeader(
-              title: 'SHOP_CATEGORIES'.tr,
-              subtitle: 'FIND_TECH'.tr,
-            ),
-            Expanded(
-              child: Obx(() {
-                final categories = controller.categories;
-                final allCategory = categories.firstWhereOrNull(
-                  (category) => category.toLowerCase() == 'all',
-                );
-                final catalogCategories = categories
-                    .where((category) => category.toLowerCase() != 'all')
-                    .toList();
-
-                return ListView(
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                  children: [
-                    if (allCategory != null)
-                      _CatalogCard(
-                        productCount: controller.productCount(allCategory),
-                        onTap: () => controller.selectCategory(allCategory),
-                      ),
-                    const SizedBox(height: 26),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Expanded(
-                          child: AppSectionTitle(
-                            'BROWSE_DEPARTMENTS'.tr,
-                            caption: 'CURATED_TECH'.tr,
-                          ),
-                        ),
-                        Text(
-                          '${catalogCategories.length} categories',
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(fontWeight: FontWeight.w600),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 12,
-                            mainAxisSpacing: 12,
-                            childAspectRatio: 0.93,
-                          ),
-                      itemCount: catalogCategories.length,
-                      itemBuilder: (context, index) {
-                        final category = catalogCategories[index];
-                        return _CategoryCard(
-                          category: category,
-                          description: _descriptionFor(category),
-                          productCount: controller.productCount(category),
-                          icon: controller.iconFor(category),
-                          tone: _categoryTones[index % _categoryTones.length],
-                          onTap: () => controller.selectCategory(category),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 20),
-                    const _SupportBanner(),
-                  ],
-                );
-              }),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String _descriptionFor(String category) {
-    final normalized = category.toLowerCase();
-    if (normalized.contains('phone')) return 'SMARTPHONES_MOBILE'.tr;
-    if (normalized.contains('audio') || normalized.contains('head')) {
-      return 'HEADPHONES_SOUND'.tr;
-    }
-    if (normalized.contains('watch')) return 'WEARABLES_WATCHES'.tr;
-    if (normalized.contains('accessor')) return 'ESSENTIALS_ADDONS'.tr;
-    if (normalized.contains('laptop') || normalized.contains('computer')) {
-      return 'COMPUTING_PRODUCTIVITY'.tr;
-    }
-    return 'EXPLORE_COLLECTION'.tr;
-  }
-}
-
-class _CatalogCard extends StatelessWidget {
-  const _CatalogCard({required this.productCount, required this.onTap});
-
-  final int productCount;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.primary,
-      borderRadius: BorderRadius.circular(22),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
-        child: Container(
-          height: 168,
-          padding: const EdgeInsets.all(22),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-          ),
-          child: Stack(
+        bottom: false,
+        child: Obx(() {
+          final selected = controller.selectedCategory.value;
+          return Column(
             children: [
-              Positioned(
-                right: -30,
-                bottom: -46,
-                child: Container(
-                  width: 160,
-                  height: 160,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.08),
-                      width: 28,
-                    ),
-                  ),
-                ),
-              ),
-              Positioned.fill(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              'FULL_CATALOG'.tr,
-                              style: TextStyle(
-                                color: Colors.white70,
-                                fontSize: 9,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 13),
-                          Text(
-                            'ALL_DIGITAL_PRODUCTS'.tr,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.5,
-                            ),
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            '$productCount products ready to explore',
-                            style: const TextStyle(
-                              color: Colors.white60,
-                              fontSize: 12.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      child: const Icon(
-                        Icons.arrow_forward_rounded,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ],
-                ),
+              _buildHeader(selected),
+              Expanded(
+                child: selected == null
+                    ? _buildCategoryList()
+                    : _buildProductGrid(selected),
               ),
             ],
-          ),
-        ),
+          );
+        }),
       ),
     );
   }
-}
 
-class _CategoryCard extends StatelessWidget {
-  const _CategoryCard({
-    required this.category,
-    required this.description,
-    required this.productCount,
-    required this.icon,
-    required this.tone,
-    required this.onTap,
-  });
-
-  final String category;
-  final String description;
-  final int productCount;
-  final IconData icon;
-  final Color tone;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.border),
+  Widget _buildHeader(String? selectedCategory) {
+    return SizedBox(
+      height: 52,
+      child: Row(
+        children: [
+          const SizedBox(width: 16),
+          GestureDetector(
+            onTap: selectedCategory == null
+                ? _goBackToHome
+                : controller.clearSelectedCategory,
+            child: const Icon(Icons.arrow_back, size: 24, color: Colors.black),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: tone,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Icon(icon, size: 23, color: AppColors.textPrimary),
-                  ),
-                  Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceMuted,
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    child: const Icon(
-                      Icons.arrow_outward_rounded,
-                      size: 15,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-              const Spacer(),
-              Text(
-                category,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+          Expanded(
+            child: Center(
+              child: Text(
+                selectedCategory ?? 'Categories',
                 style: const TextStyle(
-                  fontSize: 16,
+                  color: Colors.black,
+                  fontSize: 24,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: -0.25,
-                  color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 3),
-              Text(
-                description,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 10.5,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceMuted,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  '$productCount ${productCount == 1 ? 'item' : 'items'}',
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+          const SizedBox(width: 40),
+        ],
       ),
     );
   }
-}
 
-class _SupportBanner extends StatelessWidget {
-  const _SupportBanner();
+  void _goBackToHome() {
+    if (Get.key.currentState?.canPop() == true) {
+      Get.back();
+    } else if (Get.isRegistered<HomeController>()) {
+      Get.find<HomeController>().onBottomNavTapped(0);
+    }
+  }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildCategoryList() {
+    return ListView.builder(
+      padding: EdgeInsets.zero,
+      physics: const BouncingScrollPhysics(),
+      itemCount: _items.length,
+      itemBuilder: (context, index) => _CategoryRow(
+        item: _items[index],
+        onTap: () => controller.selectCategory(_items[index].filter),
+      ),
+    );
+  }
+
+  Widget _buildProductGrid(String category) {
+    final products = controller.productsFor(category);
+    if (products.isEmpty) {
+      return const Center(child: Text('No products in this category'));
+    }
+    return GridView.builder(
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 16,
+        mainAxisSpacing: 16,
+        childAspectRatio: 0.62,
+      ),
+      itemCount: products.length,
+      itemBuilder: (context, index) => _buildProductCard(products[index]),
+    );
+  }
+
+  Widget _buildProductCard(Product product) {
     return Container(
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
-      child: const Row(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(Icons.verified_user_outlined, color: AppColors.textSecondary),
-          SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Shop with confidence',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
+            child: GestureDetector(
+              onTap: () => Get.to(() => ProductDetailsView(product: product)),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: _buildImage(product),
                 ),
-                SizedBox(height: 2),
-                Text(
-                  'Carefully selected digital products and accessories.',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: AppColors.textSecondary,
-                  ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            product.name,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            product.price % 1 == 0
+                ? '\$${product.price.toInt()}'
+                : '\$${product.price.toStringAsFixed(2)}',
+            style: const TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              decoration: TextDecoration.underline,
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            height: 36,
+            child: ElevatedButton.icon(
+              onPressed: () => _addToCart(product),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                padding: EdgeInsets.zero,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
                 ),
-              ],
+              ),
+              icon: const Icon(Icons.shopping_bag_outlined, size: 16),
+              label: const Text(
+                'ADD',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  void _addToCart(Product product) {
+    if (Get.isRegistered<HomeController>()) {
+      Get.find<HomeController>().addToCart(product);
+    }
+  }
+
+  Widget _buildImage(Product product) {
+    final url = product.firstImageUrl;
+    if (url == null || url.isEmpty) return _placeholder();
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+      return Image.network(
+        url,
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) => _placeholder(),
+      );
+    }
+    return Image.asset(
+      url,
+      fit: BoxFit.contain,
+      errorBuilder: (context, error, stackTrace) => _placeholder(),
+    );
+  }
+
+  Widget _placeholder() =>
+      const Icon(Icons.phone_android, size: 56, color: Colors.black26);
+
+  static const _items = <_CategoryItem>[
+    _CategoryItem(
+      label: 'Phones',
+      filter: 'Phones',
+      imagePath: 'assets/images/phone_4b.png',
+    ),
+    _CategoryItem(
+      label: 'Accessories',
+      filter: 'Accessories',
+      icon: Icons.power,
+    ),
+    _CategoryItem(
+      label: 'Head Phone',
+      filter: 'Audios',
+      imagePath: 'assets/images/cmf_headphone_pro.png',
+    ),
+    _CategoryItem(
+      label: 'Watches',
+      filter: 'Accessories',
+      imagePath: 'assets/images/cmf_watch_3_pro.png',
+    ),
+    _CategoryItem(
+      label: 'More Products',
+      filter: 'All',
+      imagePath: 'assets/images/phone_3a_lite.png',
+    ),
+  ];
+}
+
+class _CategoryItem {
+  const _CategoryItem({
+    required this.label,
+    required this.filter,
+    this.imagePath,
+    this.icon,
+  });
+
+  final String label;
+  final String filter;
+  final String? imagePath;
+  final IconData? icon;
+}
+
+class _CategoryRow extends StatelessWidget {
+  const _CategoryRow({required this.item, required this.onTap});
+
+  final _CategoryItem item;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: CategoriesView._background,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          height: 134,
+          decoration: const BoxDecoration(
+            border: Border(bottom: BorderSide(color: CategoriesView._divider)),
+          ),
+          child: Row(
+            children: [
+              const SizedBox(width: 24),
+              SizedBox(
+                width: 92,
+                height: 110,
+                child: item.imagePath != null
+                    ? Image.asset(item.imagePath!, fit: BoxFit.contain)
+                    : Icon(item.icon, size: 64, color: Colors.black),
+              ),
+              const SizedBox(width: 23),
+              Expanded(
+                child: Text(
+                  item.label,
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
